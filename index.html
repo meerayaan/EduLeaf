@@ -284,7 +284,7 @@ if(window.turnstile){
   };
   document.head.append(script);
 }
-f.onsubmit=async e=>{e.preventDefault();const status=f.querySelector('#uploadStatus');const file=f.elements.file.files[0];if(!file||file.size>10*1024*1024){status.textContent='Choose a file up to 10 MB.';return;}submit.disabled=true;status.textContent='Uploading…';try{const r=await fetch('/api/upload',{method:'POST',body:new FormData(f)});const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'Upload failed');status.textContent='Submitted for review. Reference: '+result.id;f.reset();refresh();}catch(e){status.textContent='Submission failed: '+e.message;}finally{
+f.onsubmit=async e=>{e.preventDefault();const status=f.querySelector('#uploadStatus');const file=f.elements.file.files[0];if(!file||file.size>10*1024*1024){status.textContent='Choose a file up to 10 MB.';return;}submit.disabled=true;status.textContent='Uploading…';try{const r=await fetch('/api/upload',{method:'POST',body:new FormData(f)});const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'Upload failed');status.textContent='Submission received for review.';f.reset();refresh();}catch(e){status.textContent='Submission failed: '+e.message;}finally{
   submit.disabled=false;
   if(window.turnstile && widgetId!==undefined && captcha.isConnected)
     window.turnstile.reset(widgetId);
