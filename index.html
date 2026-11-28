@@ -1343,6 +1343,220 @@ html[data-theme=dark] .advanced-search-panel {
   }
 }
 
+
+/* Student V2 - Personal Dashboard */
+
+.personal-dashboard {
+  display:grid;
+  gap:10px;
+}
+
+.personal-dashboard h1 {
+  font-size:25px;
+  margin:0 0 4px;
+}
+
+#personalDashboard {
+  display:grid;
+  gap:10px;
+}
+
+.personal-panel,
+.personal-shortcuts a {
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  padding:12px;
+}
+
+html[data-theme=dark] .personal-panel,
+html[data-theme=dark] .personal-shortcuts a {
+  background:
+    radial-gradient(circle at 100% 0%,
+      transparent 35px,
+      #d5b46b12 36px,
+      transparent 37px,
+      transparent 52px,
+      #d5b46b0c 53px,
+      transparent 54px),
+    linear-gradient(120deg,#111113 60%,#1b1812);
+}
+
+.personal-label,
+.personal-shortcuts small {
+  display:block;
+  font-size:10px;
+  letter-spacing:1px;
+  color:var(--green);
+  font-weight:650;
+  margin-bottom:4px;
+}
+
+.personal-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.personal-heading strong {
+  font-size:15px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+
+.personal-heading .btn {
+  flex:none;
+  padding:7px 12px;
+  min-height:36px;
+  font-size:12px;
+  margin:0;
+}
+
+.personal-muted {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.personal-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+
+.personal-shortcuts a {
+  display:block;
+  color:var(--ink);
+}
+
+.personal-shortcuts strong {
+  display:block;
+  font-size:13px;
+  line-height:1.4;
+}
+
+#personalPrefs {
+  margin-top:10px;
+}
+
+#personalPrefs label {
+  font-size:12px;
+}
+
+#personalPrefs select {
+  width:100%;
+  min-width:0;
+  padding:9px;
+  margin:4px 0 0;
+  font-size:13px;
+}
+
+.personal-full {
+  width:100%;
+  margin:10px 0 0;
+}
+
+.personal-section {
+  margin-top:3px;
+}
+
+.personal-section h2 {
+  font-size:18px;
+  margin:0;
+}
+
+.personal-section h2 small {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.personal-subjects {
+  display:grid;
+  gap:8px;
+}
+
+.personal-subject .personal-muted {
+  margin-top:3px;
+}
+
+.personal-resources {
+  display:flex;
+  gap:6px;
+  margin-top:9px;
+}
+
+.personal-resources a {
+  flex:1;
+  min-width:0;
+  text-align:center;
+  padding:8px 4px;
+  border:1px solid #d5b46b30;
+  background:#d5b46b12;
+  color:var(--green);
+  border-radius:7px;
+  font-size:12px;
+  font-weight:650;
+}
+
+.personal-remove {
+  flex:none;
+  width:34px;
+  height:34px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  border-radius:8px;
+  font-size:20px;
+  padding:0;
+}
+
+.personal-empty {
+  font-size:13px;
+  color:var(--muted);
+  text-align:center;
+}
+
+#personalSearch {
+  width:100%;
+  margin:0 0 8px;
+  font-size:14px;
+}
+
+#personalChoices {
+  max-height:280px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+
+.personal-choice {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 2px;
+  border-bottom:1px solid var(--line);
+}
+
+.personal-choice input {
+  width:18px;
+  height:18px;
+  flex:none;
+  margin:0;
+  accent-color:#b99a58;
+}
+
+.personal-choice strong {
+  display:block;
+  font-size:13px;
+  line-height:1.4;
+}
+
+.personal-choice small {
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+}
+
 </style><meta name="description" content="Explore Kashmir University undergraduate syllabus by batch, semester and course code on EduLeaf."><link rel="canonical" href="https://eduleaf.pages.dev/"><meta property="og:title" content="EduLeaf | Your Academic Companion"><meta property="og:description" content="Kashmir University syllabus library"><meta property="og:url" content="https://eduleaf.pages.dev/"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon-192.png"><meta property="og:image" content="https://eduleaf.pages.dev/icon-512.png"><meta property="og:type" content="website"><script>try{if(localStorage.getItem("eduleaf-theme")==="light")document.documentElement.dataset.theme="light"}catch{}</script></head><body><a class="skip" href="#content">Skip to content</a><header><nav class="wrap"><a class="brand" href="#home"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#25945c" d="M24 29C9 26 13 8 40 4c0 17-5 25-16 25Z"/><path d="M23 31 34 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path fill="#146b48" d="M4 27q12-2 20 8 8-10 20-8v12q-12-1-20 6Q16 38 4 39Z"/></svg>EduLeaf</a><div class="navlinks"><a href="#ug">UG Education</a><a href="#about">About</a><button class="iconbtn" id="theme" aria-label="Switch theme">◐</button></div><button class="iconbtn" id="bell" aria-label="Notifications" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="unread" hidden></span></button><button class="iconbtn" id="menuToggle" aria-label="Open menu" aria-expanded="false"><svg class="hamburger-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button></nav></header><div id="menuShade" hidden></div><nav id="menu" class="menu" hidden aria-label="Main menu"></nav><section id="notifications" hidden aria-label="Notifications"><div class="noticehead"><strong>Notifications</strong><button class="iconbtn" id="markRead">Mark all read</button><button class="iconbtn" id="closeNotices" aria-label="Close notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="noticeList" aria-live="polite"></div></section><div id="toast" class="toast" role="status" hidden></div><main class="wrap" id="content" tabindex="-1"></main><footer><div class="wrap footer-inner"><div class="footer-brand royal-brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#25945c" d="M24 29C9 26 13 8 40 4c0 17-5 25-16 25Z"/><path d="M23 31 34 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path fill="#146b48" d="M4 27q12-2 20 8 8-10 20-8v12q-12-1-20 6Q16 38 4 39Z"/></svg><div class="footer-brand-copy"><strong>EduLeaf</strong><small>Learn. Grow. Succeed.</small></div><span class="status">V1.0</span></div><div class="footer-links"><a href="#home"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a href="#about"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>About</span></a><a href="#contact"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Contact</span></a></div><div class="footer-credit">&lt;/&gt; · Designed &amp; developed by <strong>Ayan Altaf Mir</strong> <a href="https://github.com/meerayaan/EduLeaf" target="_blank" rel="noopener"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3 3 0 0 0-1-2c4-.5 6-2 6-6a5 5 0 0 0-1.4-3.5A5 5 0 0 0 18.5 3S17 3 15 4.5a13 13 0 0 0-6 0C7 3 5.5 3 5.5 3a5 5 0 0 0-.1 3.5A5 5 0 0 0 4 10c0 4 2 5.5 6 6a3 3 0 0 0-1 2v4"/></svg><span>GitHub</span></a> <a href="mailto:ayanaltafmir@gmail.com"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Email</span></a></div><p class="footer-disclaimer">Independent educational platform. Not affiliated with any university or board.</p><div class="footer-bottom">© <span id="year"></span> EduLeaf · V1.0 · In Development</div></div></footer>
 <script>
 'use strict';const portal='https://egov.uok.edu.in/eservices/syllabus/prelogin/course.aspx?coursetype=UGNEP';
@@ -1588,7 +1802,14 @@ const cat='#category/'+b+'/'+n+'/'+c+(resource==='syllabus'?'':'/'+resource);con
 if(page==='saved'||page==='recent'||page==='search'){html=crumb(page==='saved'?'Saved subjects':page==='recent'?'Recently viewed':'Search subjects')+'<h1>'+(page==='saved'?'Saved subjects':page==='recent'?'Recently viewed':'Search subjects')+'</h1>'+loading+'<label for="search">Search by name or code</label><input id="search" type="search" placeholder="Search subjects"><p id="count" aria-live="polite"></p><div class="grid" id="results"></div>'}
 else if(page==='developer'||page==='contact'){html=crumb('Contact')+'<h1>'+(page==='developer'?'About Developer':'Contact Us')+'</h1><div class="developer"><small>FOUNDER & DEVELOPER</small><strong>Ayan Altaf Mir</strong><span>Version 1.0 · In Development</span></div>'+btn('Send an email',mail('EduLeaf feedback'))+' '+btn('GitHub repository ↗',repo,true)}
 else if(page==='request'||page==='upload'){const upload=page==='upload';html=crumb('Community')+'<h1>'+(upload?'Support by Uploading':'Request Study Material')+'</h1><p class="lead">'+(upload?'Submit a permitted file for review before publication.':'Send a study material request using your email app.')+'</p><form id="community"><div class="formrow"><label>Batch <select name="batch">'+batches.map(y=>'<option '+(y===b?'selected':'')+'>'+y+'</option>').join('')+'</select></label><label>Semester <select name="semester">'+Array.from({length:8},(_,i)=>'<option '+(String(i+1)===n?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label><label>Category <select name="category">'+categories.map(y=>'<option '+(y===c?'selected':'')+'>'+y+'</option>').join('')+'</select></label><label>Subject name or code<input name="subject" required value="'+esc(data[Number(id)]?.name||'')+'"></label><label>Material type <select name="type"><option>Study Notes</option><option>Previous Year Question Papers</option><option>Solved Papers</option><option>Important Questions</option><option>Other</option></select></label><label>Details<textarea name="details" rows="4"></textarea></label>'+(upload?'<label><input style="width:auto" type="checkbox" required> I have permission to share this material.</label>':'')+'<button class="btn" type="submit">Open email app</button></div></form>'}
-else if(page==='my'){html=crumb('My Semester')+'<h1>My Semester</h1><form id="prefs"><label>Batch <select name="batch">'+batches.map(y=>'<option>'+y+'</option>').join('')+'</select></label> <label>Semester <select name="semester">'+Array.from({length:8},(_,i)=>'<option>'+(i+1)+'</option>').join('')+'</select></label> <button class="btn">Save & explore</button></form>'}
+
+else if(page==='my'){
+  html=crumb('My Semester')+
+    '<div class="personal-dashboard">'+
+    '<h1>My Academic Space</h1>'+
+    '<div id="personalDashboard"></div></div>';
+}
+
 else if(page==='ku')html=crumb(ku)+'<h1>University of Kashmir</h1><p class="lead">Choose your batch.</p>'+grid(batches.map(y=>card('Batch '+y,'Undergraduate syllabus',btn('Explore →','#batch/'+y))).join(''));
 else if(page==='batch')html=crumb(ku)+'<h1>Batch '+b+'</h1>'+grid(Array.from({length:8},(_,i)=>card('Semester '+(i+1),'Syllabus, notes and question papers',btn('Explore →','#semester/'+b+'/'+(i+1)))).join(''));
 else if(page==='semester')html=crumb(bc)+'<h1>Semester '+n+'</h1><p class="lead">Choose your study resource.</p>'+grid(card('Syllabus','Official university course outlines.',btn('Explore syllabus →','#syllabus/'+b+'/'+n))+card('Study Notes','Subject-wise learning materials.',btn('Explore notes →','#notes/'+b+'/'+n))+card('Previous Year Papers','Practice with past examination papers.',btn('Explore papers →','#pyq/'+b+'/'+n)));
@@ -1599,7 +1820,7 @@ else if(page==='major'){location.replace('#category/2026/1/Major');return}
 else if(page==='ug')html=crumb('UG Education')+'<h1>UG Education</h1>'+grid(card('University of Kashmir','Undergraduate NEP syllabus resources.',btn('Explore university →','#ku')));
 else if(page==='about')html=crumb('About')+'<h1>About EduLeaf</h1><p class="lead">Independent student resource platform. Catalogue sourced from kashmiruniversitysyllabus.com; syllabus links point to University of Kashmir. Records have not been independently verified.</p><div class="developer"><small>DESIGNED &amp; DEVELOPED BY</small><strong>Ayan Altaf Mir</strong><span>Version 1.0 · In Development</span></div>'+btn('Official KU portal ↗',portal,true);
 else html='<section class="hero student-hero"> <div class="student-hero-top"> <span class="student-kicker"><span class="student-dot"></span> YOUR ACADEMIC COMPANION</span> <img src="/icon.svg" width="42" height="42" alt=""> </div> <h1>Learn with purpose.<br><span>Grow with EduLeaf.</span></h1> <p>Discover syllabuses, study notes and previous year papers in one organized academic space.</p> <div class="student-hero-actions"> <a class="btn" href="#ug">Explore resources <span aria-hidden="true">→</span></a>  </div> <div class="student-hero-foot"> <span>University of Kashmir</span> <span>Free academic access</span> </div> </section><a class="student-global-search" href="#search" aria-label="Search subjects"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Search subjects or course code</span><span class="search-arrow" aria-hidden="true">→</span></a><h2>Explore education</h2>'+grid(card('UG Education','University syllabuses and academic resources.',btn('Explore →','#ug'))+card('School Education','Class-wise resources.','','Coming soon')+card('More resources','Study notes and question papers.','','Coming soon'))+'<h2>Featured collection</h2>'+grid(card('University of Kashmir','Explore undergraduate NEP syllabus resources.',btn('View collection →','#ku')));
-if(!page||page==='home'){const pref=read('edu-pref',null);html+='<h2>Your academic space</h2>'+grid(card('My Semester','Quick access to your semester.',btn('Open →',pref?'#semester/'+pref.batch+'/'+pref.semester:'#my'))+card('Saved subjects','Keep your courses handy.',btn('Open →','#saved')))+'<h2>EduLeaf in numbers</h2><div class="stats">'+[['Syllabus records',ready?data.length:'…'],['Academic batches',3],['Semesters',8],['Unique PDF links',ready?new Set(data.map(x=>x.link)).size:'…']].map(([a,v])=>card(typeof v==='number'?v.toLocaleString('en-IN'):String(v),a)).join('')+'</div>'}if(page==='subject'&&resource!=='syllabus'&&data[Number(id)]&&data[Number(id)].batch===b&&sem(data[Number(id)])===n&&group(data[Number(id)])===c){const x=data[Number(id)];html=crumb(bc+' / <a href="'+cat+'">'+esc(c)+'</a>')+'<h1>'+esc(pretty(x.name))+'</h1><p class="lead">'+esc(x.code)+'</p>'+grid(card(resource==='notes'?'Study Notes':'Previous Year Papers','Approved study materials.','<div id="publishedMaterials" role="status">Loading materials…</div>'+btn('Request material','#request/'+b+'/'+n+'/'+c+'/'+id)+' '+btn('Contribute','#upload/'+b+'/'+n+'/'+c+'/'+id)))}main.innerHTML=html;
+if(!page||page==='home'){const pref=read('edu-pref',null);html+='<h2>Your academic space</h2>'+grid(card('My Semester','Quick access to your semester.',btn('Open →','#my'))+card('Saved subjects','Keep your courses handy.',btn('Open →','#saved')))+'<h2>EduLeaf in numbers</h2><div class="stats">'+[['Syllabus records',ready?data.length:'…'],['Academic batches',3],['Semesters',8],['Unique PDF links',ready?new Set(data.map(x=>x.link)).size:'…']].map(([a,v])=>card(typeof v==='number'?v.toLocaleString('en-IN'):String(v),a)).join('')+'</div>'}if(page==='subject'&&resource!=='syllabus'&&data[Number(id)]&&data[Number(id)].batch===b&&sem(data[Number(id)])===n&&group(data[Number(id)])===c){const x=data[Number(id)];html=crumb(bc+' / <a href="'+cat+'">'+esc(c)+'</a>')+'<h1>'+esc(pretty(x.name))+'</h1><p class="lead">'+esc(x.code)+'</p>'+grid(card(resource==='notes'?'Study Notes':'Previous Year Papers','Approved study materials.','<div id="publishedMaterials" role="status">Loading materials…</div>'+btn('Request material','#request/'+b+'/'+n+'/'+c+'/'+id)+' '+btn('Contribute','#upload/'+b+'/'+n+'/'+c+'/'+id)))}main.innerHTML=html;
 
 if((!page||page==='home')&&platform.announcement){
   const banner=document.createElement('section');
@@ -1661,7 +1882,263 @@ if(page==='subject' && resource!=='syllabus'){
 
 if(page==='subject'&&data[Number(id)]&&document.getElementById('pdf')){const x=data[Number(id)];recent=[key(x),...recent.filter(k=>k!==key(x))].slice(0,30);write('edu-recent',recent);main.insertAdjacentHTML('beforeend','<div class="actions"><button class="iconbtn" data-save="'+Number(id)+'" aria-pressed="'+savedKeys.includes(key(x))+'">'+(savedKeys.includes(key(x))?'★ Saved':'☆ Save subject')+'</button>'+btn('Request study material','#request/'+b+'/'+n+'/'+c+'/'+id)+btn('Support by uploading','#upload/'+b+'/'+n+'/'+c+'/'+id)+'</div>')}
 if(page==='request')document.getElementById('community').onsubmit=e=>{e.preventDefault();const fields=[...new FormData(e.target)].map(([k,v])=>k+': '+v).join('\n');location.href=mail(page==='upload'?'EduLeaf contribution':'EduLeaf material request',fields+(page==='upload'?'\nPlease attach your file before sending.':''))};
-if(page==='my')document.getElementById('prefs').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));write('edu-pref',v);location.hash='semester/'+v.batch+'/'+v.semester};
+
+if(page==='my'){
+  const host=document.getElementById('personalDashboard');
+
+  let pref=read('edu-pref',null);
+  if(!pref||!batches.map(String).includes(String(pref.batch))||
+    !/^[1-8]$/.test(String(pref.semester))){
+    pref=null;
+  }
+
+  let selected=read('edu-my-subjects',[]);
+  if(!Array.isArray(selected))selected=[];
+
+  let editing=!pref;
+  let adding=false;
+
+  function drawDashboard(){
+    const available=pref?data.filter(x=>
+      String(x.batch)===String(pref.batch)&&
+      String(sem(x))===String(pref.semester)
+    ):[];
+
+    const subjects=available.filter(x=>
+      selected.includes(key(x))
+    );
+
+    const semesterLink=pref?
+      '#semester/'+pref.batch+'/'+pref.semester:'#my';
+
+    host.innerHTML=`
+      <section class="personal-panel">
+        <div class="personal-label">MY SEMESTER</div>
+
+        ${pref?`
+          <div class="personal-heading">
+            <strong>Batch ${esc(pref.batch)} · Semester ${esc(pref.semester)}</strong>
+            <button type="button" class="btn outline" id="editPersonal">
+              ${editing?'Cancel':'Edit'}
+            </button>
+          </div>
+          <div class="personal-muted">University of Kashmir</div>
+        `:''}
+
+        ${editing?`
+          <form id="personalPrefs">
+            <div class="personal-grid">
+              <label>Batch
+                <select name="batch">
+                  ${batches.map(y=>
+                    '<option value="'+esc(y)+'"'+
+                    (String(y)===String(pref?.batch||2026)?' selected':'')+
+                    '>'+esc(y)+'</option>'
+                  ).join('')}
+                </select>
+              </label>
+
+              <label>Semester
+                <select name="semester">
+                  ${Array.from({length:8},(_,i)=>
+                    '<option value="'+(i+1)+'"'+
+                    (String(i+1)===String(pref?.semester||1)?' selected':'')+
+                    '>Semester '+(i+1)+'</option>'
+                  ).join('')}
+                </select>
+              </label>
+            </div>
+            <button class="btn personal-full">Save preferences</button>
+          </form>
+        `:''}
+      </section>
+
+      <div class="personal-grid personal-shortcuts">
+        <a href="#saved">
+          <small>BOOKMARKS</small>
+          <strong>${savedKeys.length} Saved subjects</strong>
+        </a>
+        <a href="#recent">
+          <small>HISTORY</small>
+          <strong>${recent.length} Recently viewed</strong>
+        </a>
+        <a href="${esc(semesterLink)}">
+          <small>EXPLORE</small>
+          <strong>All semester subjects</strong>
+        </a>
+        <a href="#search">
+          <small>DISCOVER</small>
+          <strong>Search subjects</strong>
+        </a>
+      </div>
+
+      ${pref?`
+        <div class="personal-heading personal-section">
+          <h2>My Subjects <small>(${subjects.length})</small></h2>
+          <button type="button" class="btn outline" id="addPersonal">
+            ${adding?'Close':'+ Add'}
+          </button>
+        </div>
+
+        ${adding?`
+          <section class="personal-panel">
+            <input id="personalSearch" type="search"
+              placeholder="Find subject or course code"
+              autocomplete="off"
+              aria-label="Find subjects">
+            <div id="personalChoices"></div>
+          </section>
+        `:''}
+
+        <div class="personal-subjects">
+          ${subjects.map(x=>`
+            <article class="personal-panel personal-subject">
+              <div class="personal-heading">
+                <strong>${esc(pretty(x.name))}</strong>
+                <button type="button"
+                  class="personal-remove"
+                  data-personal-remove="${indices.get(x)}"
+                  aria-label="Remove ${esc(x.name)}">×</button>
+              </div>
+
+              <div class="personal-muted">
+                ${esc(x.code)} · ${esc(group(x))}
+              </div>
+
+              <div class="personal-resources">
+                <a href="${esc(subjectURL(x))}">Syllabus</a>
+                ${platform.notes!==false?
+                  '<a href="'+esc(subjectURL(x))+'/notes">Notes</a>':''}
+                ${platform.pyq!==false?
+                  '<a href="'+esc(subjectURL(x))+'/pyq">PYQ</a>':''}
+              </div>
+            </article>
+          `).join('')||
+          '<div class="personal-panel personal-empty">No subjects selected. Tap + Add to build your academic space.</div>'}
+        </div>
+      `:''}
+    `;
+
+    const edit=host.querySelector('#editPersonal');
+    if(edit)edit.onclick=()=>{
+      editing=!editing;
+      drawDashboard();
+    };
+
+    const form=host.querySelector('#personalPrefs');
+
+    if(form)form.onsubmit=e=>{
+      e.preventDefault();
+
+      const next=Object.fromEntries(new FormData(form));
+
+      if(!write('edu-pref',next)){
+        toast('Browser storage unavailable');
+        return;
+      }
+
+      pref=next;
+      editing=false;
+      adding=false;
+      drawDashboard();
+      toast('Preferences saved');
+    };
+
+    const add=host.querySelector('#addPersonal');
+
+    if(add)add.onclick=()=>{
+      adding=!adding;
+      drawDashboard();
+    };
+
+    function drawChoices(){
+      const search=host.querySelector('#personalSearch');
+      const list=host.querySelector('#personalChoices');
+      if(!search||!list)return;
+
+      const q=search.value.trim().toLowerCase();
+
+      const matches=available.filter(x=>
+        (x.name+' '+x.code).toLowerCase().includes(q)
+      );
+
+      list.innerHTML=matches.slice(0,60).map(x=>`
+        <label class="personal-choice">
+          <input type="checkbox"
+            data-personal-select="${indices.get(x)}"
+            ${selected.includes(key(x))?'checked':''}>
+          <span>
+            <strong>${esc(pretty(x.name))}</strong>
+            <small>${esc(x.code)} · ${esc(group(x))}</small>
+          </span>
+        </label>
+      `).join('')||
+      '<p class="personal-muted">No matching subjects.</p>';
+
+      if(matches.length>60){
+        list.insertAdjacentHTML('beforeend',
+          '<p class="personal-muted">Showing first 60 results. Search to narrow the list.</p>');
+      }
+    }
+
+    const search=host.querySelector('#personalSearch');
+    if(search){
+      search.oninput=drawChoices;
+      drawChoices();
+    }
+
+    host.querySelectorAll('[data-personal-remove]').forEach(b=>{
+      b.onclick=()=>{
+        const x=data[Number(b.dataset.personalRemove)];
+        if(!x)return;
+
+        const next=selected.filter(k=>k!==key(x));
+
+        if(!write('edu-my-subjects',next)){
+          toast('Browser storage unavailable');
+          return;
+        }
+
+        selected=next;
+        drawDashboard();
+        toast('Subject removed');
+      };
+    });
+
+    host.onchange=e=>{
+      const input=e.target.closest('[data-personal-select]');
+      if(!input)return;
+
+      const x=data[Number(input.dataset.personalSelect)];
+      if(!x||!available.includes(x))return;
+
+      const k=key(x);
+      const next=input.checked?
+        [...new Set([...selected,k])]:
+        selected.filter(v=>v!==k);
+
+      if(!write('edu-my-subjects',next)){
+        input.checked=!input.checked;
+        toast('Browser storage unavailable');
+        return;
+      }
+
+      const query=host.querySelector('#personalSearch')?.value||'';
+
+      selected=next;
+      drawDashboard();
+
+      const field=host.querySelector('#personalSearch');
+      if(field){
+        field.value=query;
+        drawChoices();
+      }
+    };
+  }
+
+  drawDashboard();
+}
+
 if(['saved','recent'].includes(page)){const input=document.getElementById('search');const render=()=>{const q=input.value.trim().toLowerCase();const pool=page==='saved'?data.filter(x=>savedKeys.includes(key(x))):page==='recent'?recent.map(k=>data.find(x=>key(x)===k)).filter(Boolean):data;const found=pool.filter(x=>searchText.get(x).includes(q));document.getElementById('count').textContent=found.length+' results'+(found.length>100?' · Showing first 100; refine search':'');document.getElementById('results').innerHTML=found.slice(0,100).map(courseCard).join('')||'<p>No matching courses.</p>'};input.oninput=render;render()}
 
 if(page==='search'){
