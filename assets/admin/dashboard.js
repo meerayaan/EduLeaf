@@ -102,7 +102,56 @@ if(!await premiumConfirm(
 ))return;
 let ok=0,failed=[];for(const x of eligible){if(s!==session)return;try{await api(action,x.id,null);ok++}catch(e){failed.push('#'+x.id+': '+e.message)}}if(s!==session)return;const report=`${ok} succeeded · ${failed.length} failed · ${items.length-eligible.length} skipped`+(failed.length?'\n'+failed.join('\n'):'');try{await load();if(!visible.length&&page>1){page--;await load()}}catch(e){if(s===session)$('message').textContent=report+'\nRefresh failed: '+e.message;return}if(s===session)$('message').textContent=report});
 
-window.addEventListener('DOMContentLoaded',()=>{const dlg=$('noticeAdmin'),f=$('noticeForm'),status=$('noticeAdminStatus');async function refreshNotices(){const current=session;const d=await(await api('notifications')).json();if(current!==session)return;const list=$('noticeAdminList');list.replaceChildren();for(const x of d.notifications){const a=el('article');a.append(el('strong',x.title),el('p',x.body),el('small',x.kind+' · expires '+x.expires_at));if(x.submission_id==null)a.append(btn('Edit',()=>{f.elements.id.value=x.id;f.elements.kind.value=x.kind;f.elements.title.value=x.title;f.elements.body.value=x.body;f.elements.days.value=Math.max(1,Math.min(365,Math.ceil((Date.parse(x.expires_at.replace(' ','T')+'Z')-Date.now())/86400000)));f.scrollIntoView()}));a.append(btn('Delete',async()=>{if(!await premiumConfirm('Delete notification?'))return;try{const b=new FormData();b.set('op','delete');b.set('id',x.id);await api('notifications',null,b);await refreshNotices()}catch(e){status.textContent=e.message}},'danger'));list.append(a)}}$('manageNotices').onclick=async()=>{f.reset();status.textContent='';dlg.showModal();try{await refreshNotices()}catch(e){status.textContent=e.message}};$('noticeAdminClose').onclick=()=>dlg.close();f.onsubmit=async e=>{e.preventDefault();const b=new FormData(f);b.set('op',b.get('id')?'edit':'publish');try{await api('notifications',null,b);f.reset();status.textContent='Saved';await refreshNotices()}catch(e){status.textContent=e.message}};});
+window.addEventListener('DOMContentLoaded',()=>{const dlg=$('noticeAdmin'),f=$('noticeForm'),status=$('noticeAdminStatus');async function refreshNotices(){const current=session;const d=await(await api('notifications')).json();if(current!==session)return;const list=$('noticeAdminList');list.replaceChildren();
+const active=x=>
+  Date.parse(
+    x.expires_at.replace(' ','T')+'Z'
+  )>Date.now();
+
+const activeCount=d.notifications.filter(active).length;
+
+$('noticeSummary').replaceChildren(
+  el('span',activeCount+' active'),
+  el('span',(d.notifications.length-activeCount)+' expired')
+);
+
+const state=$('noticeStatusFilter').value;
+const kind=$('noticeTypeFilter').value;
+
+const filtered=d.notifications.filter(x=>
+  (!kind||x.kind===kind)&&
+  (!state||(state==='active'?active(x):!active(x)))
+);
+
+if(!filtered.length)
+  list.append(el('p','No matching notifications'));
+
+for(const x of filtered){
+  const a=el('article','','notice-management-card');
+
+  const tag=el(
+    'span',
+    active(x)?'Active':'Expired',
+    'notice-state'
+  );
+
+  tag.dataset.active=String(active(x));
+
+  a.append(tag);
+a.append(el('strong',x.title),el('p',x.body),el('small',x.kind+' · expires '+x.expires_at));if(x.submission_id==null)a.append(btn('Edit',()=>{f.elements.id.value=x.id;f.elements.kind.value=x.kind;f.elements.title.value=x.title;f.elements.body.value=x.body;f.elements.days.value=Math.max(1,Math.min(365,Math.ceil((Date.parse(x.expires_at.replace(' ','T')+'Z')-Date.now())/86400000)));f.scrollIntoView()}));a.append(btn('Delete',async()=>{if(!await premiumConfirm('Delete notification?'))return;try{const b=new FormData();b.set('op','delete');b.set('id',x.id);await api('notifications',null,b);await refreshNotices()}catch(e){status.textContent=e.message}},'danger'));list.append(a)}}
+for(const id of [
+  'noticeStatusFilter','noticeTypeFilter'
+]){
+  $(id).onchange=async()=>{
+    try{
+      await refreshNotices();
+    }catch(error){
+      status.textContent=error.message;
+    }
+  };
+}
+
+$('manageNotices').onclick=async()=>{f.reset();status.textContent='';dlg.showModal();try{await refreshNotices()}catch(e){status.textContent=e.message}};$('noticeAdminClose').onclick=()=>dlg.close();f.onsubmit=async e=>{e.preventDefault();const b=new FormData(f);b.set('op',b.get('id')?'edit':'publish');try{await api('notifications',null,b);f.reset();status.textContent='Saved';await refreshNotices()}catch(e){status.textContent=e.message}};});
 
 
 /* Advanced dashboard statistics */

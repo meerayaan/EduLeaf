@@ -1492,3 +1492,91 @@ footer {
   font-size:12px;
 }
 
+
+/* ADVANCED NOTIFICATION MANAGEMENT */
+
+#noticeAdmin {
+  width:min(94%,650px);
+}
+
+.notice-summary {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:18px 0 12px;
+}
+
+.notice-summary span {
+  padding:12px;
+  background:#0d0d0f;
+  border:1px solid #29292c;
+  border-radius:9px;
+  color:#d5b46b;
+  font-size:12px;
+}
+
+.notice-filters {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-bottom:14px;
+}
+
+.notice-filters label {
+  min-width:0;
+  font-size:11px;
+}
+
+.notice-filters select {
+  width:100%;
+  min-width:0;
+  font-size:12px;
+}
+
+.notice-management-card {
+  background:#111113;
+  border:1px solid #29292c;
+  border-radius:11px;
+  padding:13px;
+  margin:9px 0;
+}
+
+.notice-management-card strong {
+  display:block;
+  margin:9px 0;
+  font-size:14px;
+}
+
+.notice-management-card p {
+  font-size:12px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.notice-management-card small {
+  display:block;
+  margin:9px 0;
+  color:#a1a1aa;
+  font-size:10px;
+}
+
+.notice-state {
+  display:inline-block;
+  padding:4px 8px;
+  border:1px solid #ffffff16;
+  border-radius:6px;
+  font-size:10px;
+  color:#a1a1aa;
+}
+
+.notice-state[data-active="true"] {
+  color:#86c9a2;
+  background:#86c9a20c;
+  border-color:#86c9a225;
+}
+
+.notice-management-card button {
+  margin:5px 6px 0 0;
+  font-size:11px;
+}
+

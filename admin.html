@@ -246,7 +246,33 @@ fill="none" stroke="currentColor" stroke-width="1.6">
   <small>Please keep this page open.</small>
 </div>
 <p id="editMessage" role="status"></p><div class="row"><button id="save">Save</button><button type="button" id="cancel" class="secondary">Cancel</button></div></form></dialog><footer>EduLeaf · Developed by Ayan Altaf Mir</footer><script src="/assets/admin/dashboard.js" defer></script>
-    <script src="/assets/admin/navigation.js" defer></script><dialog id="noticeAdmin"><h2>Notifications</h2><form id="noticeForm"><input type="hidden" name="id"><label>Type<select name="kind"><option>announcement</option><option>feature</option><option>syllabus</option><option>maintenance</option></select></label><label>Title<input name="title" maxlength="120" required></label><label>Message<textarea name="body" maxlength="1000" required></textarea></label><label>Maintenance duration (days)<input name="days" type="number" min="1" max="365" value="7" required></label><button>Publish / save</button> <button type="reset" class="secondary">New</button></form><p id="noticeAdminStatus" role="status"></p><div id="noticeAdminList"></div><button id="noticeAdminClose" class="secondary">Close</button></dialog>
+    <script src="/assets/admin/navigation.js" defer></script><dialog id="noticeAdmin"><h2>Notifications</h2><form id="noticeForm"><input type="hidden" name="id"><label>Type<select name="kind"><option>announcement</option><option>feature</option><option>syllabus</option><option>maintenance</option></select></label><label>Title<input name="title" maxlength="120" required></label><label>Message<textarea name="body" maxlength="1000" required></textarea></label><label>Maintenance duration (days)<input name="days" type="number" min="1" max="365" value="7" required></label><button>Publish / save</button> <button type="reset" class="secondary">New</button></form><p id="noticeAdminStatus" role="status"></p>
+<div class="notice-summary" id="noticeSummary"></div>
+
+<div class="notice-filters">
+  <label>Status
+    <select id="noticeStatusFilter">
+      <option value="">All notifications</option>
+      <option value="active">Active</option>
+      <option value="expired">Expired</option>
+    </select>
+  </label>
+
+  <label>Type
+    <select id="noticeTypeFilter">
+      <option value="">All types</option>
+      <option value="notes">Study notes</option>
+      <option value="pyq">Question papers</option>
+      <option value="syllabus">Syllabus</option>
+      <option value="feature">New features</option>
+      <option value="announcement">Announcements</option>
+      <option value="maintenance">Maintenance</option>
+    </select>
+  </label>
+</div>
+
+<div id="noticeAdminList"></div>
+<button id="noticeAdminClose" class="secondary">Close</button></dialog>
 <dialog id="premiumConfirm">
   <div class="confirm-symbol" id="confirmSymbol">!</div>
   <h2 id="confirmTitle">Confirm action</h2>
