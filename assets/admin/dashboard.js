@@ -1,5 +1,5 @@
 
-'use strict';const $=id=>document.getElementById(id);let secret='',session=0,page=1,count=0,busy=false,courses=null,editAction='',editId;const types=['Study Notes','Previous Year Question Papers','Solved Papers','Important Questions','Other'];const groups={MAJOR:'Major',MINOR:'Minor',MULTIDISCIPLINARY:'MDC',ABILITY:'AEC',SKILL:'SEC',VALUE:'VAC'};const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};const btn=(text,fn,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};async function api(action,id,body,params={}){const u=new URL('/api/admin',location.origin);u.searchParams.set('action',action);if(id!=null)u.searchParams.set('id',id);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const res=await fetch(u,{method:body!==undefined?'POST':'GET',body,cache:'no-store',credentials:'same-origin',redirect:'error'});if(res.status===401){location.replace('/admin-login.html');throw Error('Session expired')}if(!res.ok){let d;try{d=await res.json()}catch{}throw Error(d?.error||'HTTP '+res.status)}return res}async function load(){const s=session;const d=await(await api('list',null,undefined,{page,search:$('search').value,status:$('filter').value})).json();if(s!==session)return;count=d.count; selected.clear(); visible=d.submissions; syncSelection();$('stats').replaceChildren();for(const [k,v] of Object.entries(d.stats)){const a=el('article');a.append(el('small',k==='bytes'?'Stored file size':k),el('strong',k==='bytes'?(v/1048576).toFixed(2)+' MB':String(v)));$('stats').append(a)}$('items').replaceChildren();for(const x of d.submissions)render(x);if(!d.submissions.length)$('items').append(el('p','No materials found'));$('page').textContent=`Page ${page} / ${Math.max(1,Math.ceil(count/25))}`;$('prev').disabled=page<=1;$('next').disabled=page*25>=count}async function run(fn){if(busy)return;busy=true;const s=session;try{await fn()}catch(e){if(s===session)$('message').textContent=e.message}finally{busy=false}}function render(x){const a=el('article'),status=x.deleting?'deleting':x.unpublished?'unpublished':x.status;a.append(el('p',status,'tag'),el('h3',x.subject),el('p',`${x.batch} · Semester ${x.semester} · ${x.category}`),el('p',x.material_type),el('p',x.file_name),el('p',x.description||''),el('small',`#${x.id} · ${x.contributor||'Anonymous'}`));const row=el('div','','row');const act=(name,label,cls)=>row.append(btn(label,()=>run(async()=>{if(!confirm(`${label} #${x.id}?`))return;const d=await(await api(name,x.id,null)).json();await load();$('message').textContent=d.warning||label+' completed';}),cls));if(!x.deleting){row.append(btn('Download',()=>run(async()=>{const s=session,b=await(await api('download',x.id)).blob();if(s!==session)return;const u=URL.createObjectURL(b),l=el('a');l.href=u;l.download=x.file_name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)})),btn('Edit',()=>run(()=>editor('edit',x))),btn('Replace',()=>run(()=>editor('replace',x))));if(status==='pending'){act('approve','Approve');act('reject','Reject','danger')}if(status==='approved')act('unpublish','Unpublish');if(status==='unpublished')act('republish','Republish');if(status==='rejected')act('restore','Restore to pending')}act('delete',x.deleting?'Retry permanent deletion':'Permanently delete','danger');const check=el('input');check.type='checkbox';check.setAttribute('aria-label','Select submission '+x.id);check.dataset.selection=String(x.id);check.onchange=()=>{if(check.checked)selected.add(x.id);else selected.delete(x.id);syncSelection()};const label=el('label','Select #'+x.id+' ');label.prepend(check);a.prepend(label);a.append(row);$('items').append(a)}function field(name,label,tag='input',value='',options=[]){const l=el('label',label),n=el(tag);n.name=name;if(tag==='select'){for(const v of options){const o=el('option',v);o.value=v;n.append(o)}}n.value=value;l.append(n);$('fields').append(l);return n}async function editor(action,x={}){const s=session;editAction=action;editId=x.id;$('fields').replaceChildren();$('editMessage').textContent='';$('editorTitle').textContent=action==='upload'?'Upload material':action==='edit'?'Edit details':'Replace file (returns to pending)';if(action!=='replace'){if(!courses){const r=await fetch('/courses.json');if(!r.ok)throw Error('Catalogue unavailable');courses=await r.json()}if(s!==session)return;const b=field('batch','Batch','select',x.batch||'2026',['2024','2025','2026']),sem=field('semester','Semester','select',String(x.semester||1),['1','2','3','4','5','6','7','8']),cat=field('category','Category','select',x.category||'Major',['Major','Minor','MDC','AEC','SEC','VAC','Other']),sub=field('subject','Subject','select');function update(){sub.replaceChildren();const vals=new Set(courses.filter(c=>c.batch===b.value&&Number(c.semester.startsWith('Ist')?'1':c.semester.match(/^\d+/)?.[0])===Number(sem.value)&&(groups[c.category.split(' ')[0]]||'Other')===cat.value).map(c=>c.name+' | '+c.code));for(const v of [...vals].sort()){const o=el('option',v);o.value=v;sub.append(o)}}b.onchange=sem.onchange=cat.onchange=update;update();if(x.subject)sub.value=x.subject;sub.required=true;field('type','Material type','select',x.material_type||types[0],types);field('details','Description','textarea',x.description||'').maxLength=1000;field('contributor','Contributor','input',x.contributor||'').maxLength=100;if(action==='edit')field('file_name','Filename','input',x.file_name).required=true}if(action!=='edit'){const f=field('file','File (max 10 MB)');f.type='file';f.accept='.pdf,.jpg,.jpeg,.png,.docx';f.required=true;const p=field('permission','I have permission to share this file');p.type='checkbox';p.required=true;p.value='on'}$('editor').showModal()}$('editForm').onsubmit=async ev=>{ev.preventDefault();if(busy)return;busy=true;const s=session;$('save').disabled=true;try{const d=await(await api(editAction,editId,new FormData(ev.target))).json();if(s!==session)return;$('editor').close();await load();$('message').textContent=d.warning||'Saved successfully'}catch(e){if(s===session)$('editMessage').textContent=e.message}finally{busy=false;$('save').disabled=false}};$('cancel').onclick=()=>$('editor').close();
+'use strict';const $=id=>document.getElementById(id);let secret='',session=0,page=1,count=0,busy=false,courses=null,editAction='',editId;const types=['Study Notes','Previous Year Question Papers','Solved Papers','Important Questions','Other'];const groups={MAJOR:'Major',MINOR:'Minor',MULTIDISCIPLINARY:'MDC',ABILITY:'AEC',SKILL:'SEC',VALUE:'VAC'};const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};const btn=(text,fn,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};async function api(action,id,body,params={}){const u=new URL('/api/admin',location.origin);u.searchParams.set('action',action);if(id!=null)u.searchParams.set('id',id);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const res=await fetch(u,{method:body!==undefined?'POST':'GET',body,cache:'no-store',credentials:'same-origin',redirect:'error'});if(res.status===401){location.replace('/admin-login.html');throw Error('Session expired')}if(!res.ok){let d;try{d=await res.json()}catch{}throw Error(d?.error||'HTTP '+res.status)}return res}async function load(){const s=session;const d=await(await api('list',null,undefined,{page,search:$('search').value,status:$('filter').value})).json();if(s!==session)return;count=d.count; selected.clear(); visible=d.submissions; syncSelection();await loadAdvancedOverview(s);if(s!==session)return;$('items').replaceChildren();for(const x of d.submissions)render(x);if(!d.submissions.length)$('items').append(el('p','No materials found'));$('page').textContent=`Page ${page} / ${Math.max(1,Math.ceil(count/25))}`;$('prev').disabled=page<=1;$('next').disabled=page*25>=count}async function run(fn){if(busy)return;busy=true;const s=session;try{await fn()}catch(e){if(s===session)$('message').textContent=e.message}finally{busy=false}}function render(x){const a=el('article'),status=x.deleting?'deleting':x.unpublished?'unpublished':x.status;a.append(el('p',status,'tag'),el('h3',x.subject),el('p',`${x.batch} · Semester ${x.semester} · ${x.category}`),el('p',x.material_type),el('p',x.file_name),el('p',x.description||''),el('small',`#${x.id} · ${x.contributor||'Anonymous'}`));const row=el('div','','row');const act=(name,label,cls)=>row.append(btn(label,()=>run(async()=>{if(!confirm(`${label} #${x.id}?`))return;const d=await(await api(name,x.id,null)).json();await load();$('message').textContent=d.warning||label+' completed';}),cls));if(!x.deleting){row.append(btn('Download',()=>run(async()=>{const s=session,b=await(await api('download',x.id)).blob();if(s!==session)return;const u=URL.createObjectURL(b),l=el('a');l.href=u;l.download=x.file_name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)})),btn('Edit',()=>run(()=>editor('edit',x))),btn('Replace',()=>run(()=>editor('replace',x))));if(status==='pending'){act('approve','Approve');act('reject','Reject','danger')}if(status==='approved')act('unpublish','Unpublish');if(status==='unpublished')act('republish','Republish');if(status==='rejected')act('restore','Restore to pending')}act('delete',x.deleting?'Retry permanent deletion':'Permanently delete','danger');const check=el('input');check.type='checkbox';check.setAttribute('aria-label','Select submission '+x.id);check.dataset.selection=String(x.id);check.onchange=()=>{if(check.checked)selected.add(x.id);else selected.delete(x.id);syncSelection()};const label=el('label','Select #'+x.id+' ');label.prepend(check);a.prepend(label);a.append(row);$('items').append(a)}function field(name,label,tag='input',value='',options=[]){const l=el('label',label),n=el(tag);n.name=name;if(tag==='select'){for(const v of options){const o=el('option',v);o.value=v;n.append(o)}}n.value=value;l.append(n);$('fields').append(l);return n}async function editor(action,x={}){const s=session;editAction=action;editId=x.id;$('fields').replaceChildren();$('editMessage').textContent='';$('editorTitle').textContent=action==='upload'?'Upload material':action==='edit'?'Edit details':'Replace file (returns to pending)';if(action!=='replace'){if(!courses){const r=await fetch('/courses.json');if(!r.ok)throw Error('Catalogue unavailable');courses=await r.json()}if(s!==session)return;const b=field('batch','Batch','select',x.batch||'2026',['2024','2025','2026']),sem=field('semester','Semester','select',String(x.semester||1),['1','2','3','4','5','6','7','8']),cat=field('category','Category','select',x.category||'Major',['Major','Minor','MDC','AEC','SEC','VAC','Other']),sub=field('subject','Subject','select');function update(){sub.replaceChildren();const vals=new Set(courses.filter(c=>c.batch===b.value&&Number(c.semester.startsWith('Ist')?'1':c.semester.match(/^\d+/)?.[0])===Number(sem.value)&&(groups[c.category.split(' ')[0]]||'Other')===cat.value).map(c=>c.name+' | '+c.code));for(const v of [...vals].sort()){const o=el('option',v);o.value=v;sub.append(o)}}b.onchange=sem.onchange=cat.onchange=update;update();if(x.subject)sub.value=x.subject;sub.required=true;field('type','Material type','select',x.material_type||types[0],types);field('details','Description','textarea',x.description||'').maxLength=1000;field('contributor','Contributor','input',x.contributor||'').maxLength=100;if(action==='edit')field('file_name','Filename','input',x.file_name).required=true}if(action!=='edit'){const f=field('file','File (max 10 MB)');f.type='file';f.accept='.pdf,.jpg,.jpeg,.png,.docx';f.required=true;const p=field('permission','I have permission to share this file');p.type='checkbox';p.required=true;p.value='on'}$('editor').showModal()}$('editForm').onsubmit=async ev=>{ev.preventDefault();if(busy)return;busy=true;const s=session;$('save').disabled=true;try{const d=await(await api(editAction,editId,new FormData(ev.target))).json();if(s!==session)return;$('editor').close();await load();$('message').textContent=d.warning||'Saved successfully'}catch(e){if(s===session)$('editMessage').textContent=e.message}finally{busy=false;$('save').disabled=false}};$('cancel').onclick=()=>$('editor').close();
 async function initializeDashboard(){
   try {
     const response = await fetch(
@@ -67,3 +67,167 @@ $('toggleUploads').onclick=()=>run(async()=>{const s=session;const next=!uploadS
 $('bulkRun').onclick=()=>run(async()=>{const s=session,action=$('bulkAction').value,items=visible.filter(x=>selected.has(x.id));if(!items.length)return;const status=x=>x.deleting?'deleting':x.unpublished?'unpublished':x.status;const allowed={approve:'pending',reject:'pending',unpublish:'approved',republish:'unpublished',restore:'rejected'};const eligible=items.filter(x=>action==='delete'||status(x)===allowed[action]);if(!eligible.length){$('message').textContent='No eligible files selected';return}if(!confirm(action.toUpperCase()+' '+eligible.length+' file(s)?\n'+eligible.map(x=>'#'+x.id+' '+x.file_name).join('\n')+(action==='delete'?'\nThis cannot be undone.':'')))return;if(action==='delete'&&prompt('Type DELETE to permanently remove these files')!=='DELETE')return;let ok=0,failed=[];for(const x of eligible){if(s!==session)return;try{await api(action,x.id,null);ok++}catch(e){failed.push('#'+x.id+': '+e.message)}}if(s!==session)return;const report=`${ok} succeeded · ${failed.length} failed · ${items.length-eligible.length} skipped`+(failed.length?'\n'+failed.join('\n'):'');try{await load();if(!visible.length&&page>1){page--;await load()}}catch(e){if(s===session)$('message').textContent=report+'\nRefresh failed: '+e.message;return}if(s===session)$('message').textContent=report});
 
 window.addEventListener('DOMContentLoaded',()=>{const dlg=$('noticeAdmin'),f=$('noticeForm'),status=$('noticeAdminStatus');async function refreshNotices(){const current=session;const d=await(await api('notifications')).json();if(current!==session)return;const list=$('noticeAdminList');list.replaceChildren();for(const x of d.notifications){const a=el('article');a.append(el('strong',x.title),el('p',x.body),el('small',x.kind+' · expires '+x.expires_at));if(x.submission_id==null)a.append(btn('Edit',()=>{f.elements.id.value=x.id;f.elements.kind.value=x.kind;f.elements.title.value=x.title;f.elements.body.value=x.body;f.elements.days.value=Math.max(1,Math.min(365,Math.ceil((Date.parse(x.expires_at.replace(' ','T')+'Z')-Date.now())/86400000)));f.scrollIntoView()}));a.append(btn('Delete',async()=>{if(!confirm('Delete notification?'))return;try{const b=new FormData();b.set('op','delete');b.set('id',x.id);await api('notifications',null,b);await refreshNotices()}catch(e){status.textContent=e.message}},'danger'));list.append(a)}}$('manageNotices').onclick=async()=>{f.reset();status.textContent='';dlg.showModal();try{await refreshNotices()}catch(e){status.textContent=e.message}};$('noticeAdminClose').onclick=()=>dlg.close();f.onsubmit=async e=>{e.preventDefault();const b=new FormData(f);b.set('op',b.get('id')?'edit':'publish');try{await api('notifications',null,b);f.reset();status.textContent='Saved';await refreshNotices()}catch(e){status.textContent=e.message}};});
+
+
+/* Advanced dashboard statistics */
+
+async function loadAdvancedOverview(activeSession){
+  try{
+    const d=await(await api('overview')).json();
+
+    if(activeSession!==session)return;
+
+    const health=$('systemHealth');
+    health.dataset.state='online';
+
+    $('databaseHealth').textContent='Database connected';
+
+    $('communityHealth').textContent=
+      d.uploadsEnabled?'Uploads ON':'Uploads OFF';
+
+    $('communityHealth').dataset.enabled=
+      String(d.uploadsEnabled);
+
+    const metrics=[
+      ['visitors','Unique visitors',d.visitors],
+      ['total','Total materials',d.stats.total],
+      ['pending','Pending',d.stats.pending],
+      ['approved','Approved',d.stats.approved],
+      ['rejected','Rejected',d.stats.rejected],
+      ['unpublished','Unpublished',d.stats.unpublished]
+    ];
+
+    const paths={
+      visitors:'<circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6m2 4a6 6 0 0 1 3 5"/>',
+      total:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+      pending:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      approved:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+      rejected:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+      unpublished:'<path d="M4 4l16 16M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7Z"/>'
+    };
+
+    const stats=$('stats');
+    stats.replaceChildren();
+
+    for(const [key,label,value] of metrics){
+      const card=el('article');
+      card.dataset.metric=key;
+
+      const icon=el('div','','royal-stat-icon');
+
+      icon.innerHTML=
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+        paths[key]+'</svg>';
+
+      card.append(
+        icon,
+        el('small',label),
+        el('strong',Number(value).toLocaleString())
+      );
+
+      stats.append(card);
+    }
+
+    const storage=el('article','','storage-summary');
+
+    const bytes=Number(d.stats.bytes);
+
+    storage.append(
+      el('small','Material storage'),
+      el('strong',(bytes/1048576).toFixed(2)+' MB'),
+      el('p','Recorded file size across stored materials')
+    );
+
+    stats.append(storage);
+
+    const submissions=$('recentSubmissions');
+    submissions.replaceChildren();
+
+    for(const x of d.recent){
+      const item=el('div','','feed-item');
+      const info=el('div','','feed-copy');
+
+      info.append(
+        el('strong',x.subject),
+        el('small',
+          x.batch+' · Semester '+x.semester+
+          ' · '+x.material_type)
+      );
+
+      const status=x.deleting?'deleting':
+        x.unpublished?'unpublished':x.status;
+
+      const tag=el('span',status,'feed-status');
+      tag.dataset.status=status;
+
+      item.append(info,tag);
+      submissions.append(item);
+    }
+
+    if(!d.recent.length){
+      submissions.append(
+        el('p','No recent submissions','feed-empty')
+      );
+    }
+
+    const activity=$('recentActivity');
+    activity.replaceChildren();
+
+    for(const x of d.activity){
+      const item=el('div','','feed-item');
+      const info=el('div','','feed-copy');
+
+      const title=String(x.action).replaceAll('_',' ');
+
+      info.append(
+        el('strong',title),
+        el('small',
+          x.submission_id?
+          'Material #'+x.submission_id:
+          'System activity')
+      );
+
+      const date=new Date(
+        String(x.created_at).replace(' ','T')+'Z'
+      );
+
+      const time=Number.isNaN(date.getTime())?
+        String(x.created_at):
+        date.toLocaleString('en-IN',{
+          day:'numeric',month:'short',
+          hour:'numeric',minute:'2-digit'
+        });
+
+      item.append(info,el('small',time,'feed-time'));
+      activity.append(item);
+    }
+
+    if(!d.activity.length){
+      activity.append(
+        el('p','No recent activity','feed-empty')
+      );
+    }
+
+  }catch(error){
+    if(activeSession!==session)return;
+
+    $('systemHealth').dataset.state='error';
+    $('databaseHealth').textContent='Overview unavailable';
+    $('communityHealth').textContent='Status unknown';
+
+    $('stats').replaceChildren(
+      el('p','Statistics unavailable. Refresh to retry.','feed-empty')
+    );
+
+    $('recentSubmissions').textContent='Unavailable';
+    $('recentActivity').textContent='Unavailable';
+  }
+}
+
+$('viewRecent').addEventListener('click',()=>{
+  document.querySelector('[data-view="library"]').click();
+});
+
+$('viewActivity').addEventListener('click',()=>{
+  document.querySelector('[data-view="activity"]').click();
+});

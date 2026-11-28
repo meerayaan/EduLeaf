@@ -65,7 +65,33 @@ fill="none" stroke="currentColor" stroke-width="1.6">
     
     <h2 id="workspaceTitle">Dashboard</h2>
     <p id="workspaceDescription">Manage your educational platform.</p>
-    </div><div data-workspace="overview"><div id="stats" class="stats"></div></div><div data-workspace="overview" class="row" style="margin-top:16px"><button id="upload" class="secondary">Upload material</button><button id="manageNotices" class="secondary">Notifications</button><button id="activity" class="secondary">Activity log</button><button id="refresh" class="secondary">Refresh</button></div><div data-workspace="materials" class="row" style="margin-top:12px"><input id="search" type="search" placeholder="Search materials" aria-label="Search materials"><select id="filter" aria-label="Status"><option value="">All statuses</option><option>pending</option><option>approved</option><option>rejected</option><option>unpublished</option><option>deleting</option></select><button id="apply">Search</button></div><section data-workspace="settings" class="panel"><h3>Community uploads</h3><p id="uploadState">Checking…</p><button id="toggleUploads" disabled>Change setting</button></section><section data-workspace="materials" class="panel"><h3>Bulk management</h3><div class="row"><button id="selectAll" class="secondary">Select page</button><button id="clearAll" class="secondary">Clear selection</button><span id="selectedCount">0 selected</span></div><div class="row" style="margin-top:10px"><select id="bulkAction" aria-label="Bulk action"><option value="approve">Approve</option><option value="reject">Reject</option><option value="unpublish">Unpublish</option><option value="republish">Republish</option><option value="restore">Restore</option><option value="delete">Permanently delete</option></select><button id="bulkRun" disabled>Apply to selected</button></div><small>Selection applies to this page only. Ineligible items are skipped.</small></section><section data-workspace="upload" class="panel">
+    </div><div data-workspace="overview">
+<div id="systemHealth" class="system-health">
+  <span class="health-dot"></span>
+  <span id="databaseHealth">Checking database...</span>
+  <span id="communityHealth">Checking uploads...</span>
+</div>
+<div id="stats" class="stats"></div></div><div data-workspace="overview" class="row" style="margin-top:16px"><button id="upload" class="secondary">Upload material</button><button id="manageNotices" class="secondary">Notifications</button><button id="activity" class="secondary">Activity log</button><button id="refresh" class="secondary">Refresh</button></div>
+<section data-workspace="overview" class="overview-feed">
+  <div class="feed-heading">
+    <h3>Recent submissions</h3>
+    <button type="button" id="viewRecent">View all</button>
+  </div>
+  <div id="recentSubmissions" class="feed-list">
+    Loading...
+  </div>
+</section>
+
+<section data-workspace="overview" class="overview-feed">
+  <div class="feed-heading">
+    <h3>Recent activity</h3>
+    <button type="button" id="viewActivity">View all</button>
+  </div>
+  <div id="recentActivity" class="feed-list">
+    Loading...
+  </div>
+</section>
+<div data-workspace="materials" class="row" style="margin-top:12px"><input id="search" type="search" placeholder="Search materials" aria-label="Search materials"><select id="filter" aria-label="Status"><option value="">All statuses</option><option>pending</option><option>approved</option><option>rejected</option><option>unpublished</option><option>deleting</option></select><button id="apply">Search</button></div><section data-workspace="settings" class="panel"><h3>Community uploads</h3><p id="uploadState">Checking…</p><button id="toggleUploads" disabled>Change setting</button></section><section data-workspace="materials" class="panel"><h3>Bulk management</h3><div class="row"><button id="selectAll" class="secondary">Select page</button><button id="clearAll" class="secondary">Clear selection</button><span id="selectedCount">0 selected</span></div><div class="row" style="margin-top:10px"><select id="bulkAction" aria-label="Bulk action"><option value="approve">Approve</option><option value="reject">Reject</option><option value="unpublish">Unpublish</option><option value="republish">Republish</option><option value="restore">Restore</option><option value="delete">Permanently delete</option></select><button id="bulkRun" disabled>Apply to selected</button></div><small>Selection applies to this page only. Ineligible items are skipped.</small></section><section data-workspace="upload" class="panel">
     <h3>Direct material upload</h3>
     <p>Add a new resource to your platform.</p>
     <button id="openUpload" class="secondary">Upload material</button>

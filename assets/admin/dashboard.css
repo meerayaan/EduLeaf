@@ -861,3 +861,239 @@ footer {
     min-height:92px;
   }
 }
+
+/* ADVANCED DASHBOARD */
+
+.system-health {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:10px 11px;
+  margin-bottom:11px;
+  background:#111113;
+  border:1px solid #262629;
+  border-radius:9px;
+  font-size:11px;
+  color:#a1a1aa;
+}
+
+.health-dot {
+  width:7px;
+  height:7px;
+  flex-shrink:0;
+  border-radius:50%;
+  background:#888;
+}
+
+.system-health[data-state="online"] .health-dot {
+  background:#86c9a2;
+  box-shadow:0 0 9px #86c9a240;
+}
+
+.system-health[data-state="error"] .health-dot {
+  background:#dc8585;
+}
+
+#communityHealth {
+  margin-left:auto;
+  font-size:10px;
+  color:#d5b46b;
+}
+
+#communityHealth[data-enabled="true"] {
+  color:#86c9a2;
+}
+
+#communityHealth[data-enabled="false"] {
+  color:#dc8585;
+}
+
+.stats article[data-metric="visitors"],
+.stats article[data-metric="total"] {
+  grid-column:auto;
+  grid-template-columns:1fr 32px;
+  min-height:100px;
+  padding:13px;
+  background:linear-gradient(135deg,#211a0f,#11110f);
+  border-color:#514227;
+}
+
+.stats article[data-metric="visitors"] {
+  order:-6;
+}
+
+.stats article[data-metric="total"] {
+  order:-5;
+}
+
+.stats article[data-metric="visitors"] small,
+.stats article[data-metric="total"] small {
+  grid-column:1;
+  grid-row:1;
+  color:#d5b46b;
+  font-size:10px;
+  letter-spacing:.4px;
+  text-transform:capitalize;
+}
+
+.stats article[data-metric="visitors"] strong,
+.stats article[data-metric="total"] strong {
+  grid-column:1;
+  grid-row:2;
+  font-size:27px;
+  color:#eed19a;
+}
+
+.stats article[data-metric="visitors"] .royal-stat-icon,
+.stats article[data-metric="total"] .royal-stat-icon {
+  grid-column:2;
+  grid-row:1/span 2;
+  width:32px;
+  height:32px;
+  border:0;
+}
+
+.stats article[data-metric="total"] svg {
+  width:19px;
+  height:19px;
+}
+
+.stats article[data-metric="pending"] {order:-4}
+.stats article[data-metric="approved"] {order:-3}
+.stats article[data-metric="rejected"] {order:-2}
+.stats article[data-metric="unpublished"] {order:-1}
+
+.stats article[data-metric="rejected"] .royal-stat-icon {
+  color:#dc8585;
+  background:#dc85850b;
+}
+
+.stats article.storage-summary {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:1fr auto;
+  min-height:0;
+  padding:12px 14px;
+  gap:5px;
+}
+
+.storage-summary small {
+  grid-column:1!important;
+  grid-row:1;
+}
+
+.storage-summary strong {
+  grid-column:2!important;
+  grid-row:1;
+  font-size:15px!important;
+  color:#d5b46b!important;
+}
+
+.storage-summary p {
+  grid-column:1/-1;
+  margin:0;
+  color:#888890;
+  font-size:10px;
+}
+
+.storage-summary .royal-stat-icon {
+  display:none!important;
+}
+
+.overview-feed {
+  margin:20px 0 0;
+}
+
+.feed-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:9px;
+}
+
+.feed-heading h3 {
+  margin:0;
+  font-size:15px;
+}
+
+.feed-heading button {
+  background:transparent;
+  border:0;
+  color:#d5b46b;
+  font-size:11px;
+  min-height:30px;
+  padding:4px 6px;
+}
+
+.feed-list {
+  background:#101012;
+  border:1px solid #262629;
+  border-radius:11px;
+  overflow:hidden;
+}
+
+.feed-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px;
+}
+
+.feed-item+.feed-item {
+  border-top:1px solid #242428;
+}
+
+.feed-copy {
+  min-width:0;
+  flex:1;
+}
+
+.feed-copy strong {
+  display:block;
+  color:#eaeaec;
+  font-size:12px;
+  font-weight:550;
+  overflow-wrap:anywhere;
+  text-transform:capitalize;
+}
+
+.feed-copy small {
+  display:block;
+  font-size:10px;
+  margin-top:4px;
+}
+
+.feed-status {
+  font-size:9px;
+  color:#d5b46b;
+  background:#d5b46b0d;
+  border-radius:5px;
+  padding:4px 7px;
+  text-transform:capitalize;
+}
+
+.feed-status[data-status="approved"] {
+  color:#86c9a2;
+  background:#86c9a20b;
+}
+
+.feed-status[data-status="rejected"] {
+  color:#dc8585;
+  background:#dc85850b;
+}
+
+.feed-time {
+  font-size:10px;
+  text-align:right;
+  max-width:85px;
+}
+
+.feed-empty {
+  margin:0;
+  padding:20px 12px;
+  text-align:center;
+  color:#92929c;
+  font-size:12px;
+}
+

@@ -42,6 +42,45 @@ export async function onRequest({request:r,env:e}) {
  async function file(f){const x=f.get('file');if(!(x instanceof File)||!x.size||x.size>max)fail('Choose a file up to 10 MB');const ext=x.name.split('.').pop().toLowerCase(),sig={pdf:[37,80,68,70,45],jpg:[255,216,255],jpeg:[255,216,255],png:[137,80,78,71,13,10,26,10],docx:[80,75,3,4]}[ext];const bytes=await x.arrayBuffer(),v=new Uint8Array(bytes);if(!Array.isArray(sig)||!sig.every((b,i)=>v[i]===b))fail('Invalid file format');return {key:'pending/'+crypto.randomUUID()+'.'+ext,name:x.name.replace(/[\\/\x00-\x1f]/g,'_').slice(0,200),size:x.size,bytes}}
  try{
  if(r.method==='GET'&&a==='list'){const page=Math.max(1,Math.min(100000,Number(u.searchParams.get('page'))||1));const search=(u.searchParams.get('search')||'').slice(0,200),status=u.searchParams.get('status')||'';const where="WHERE (?='' OR instr(lower(subject||' '||file_name||' '||batch||' '||coalesce(contributor,'')||' '||category||' '||semester||' '||material_type),lower(?))>0) AND (?='' OR CASE WHEN deleting=1 THEN 'deleting' WHEN unpublished=1 THEN 'unpublished' ELSE status END=?)";const args=[search,search,status,status];const [rows,count,stats]=await Promise.all([q('SELECT * FROM submissions '+where+' ORDER BY id DESC LIMIT 25 OFFSET ?',...args,(page-1)*25).all(),q('SELECT count(*) n FROM submissions '+where,...args).first(),q("SELECT count(*) total,coalesce(sum(file_size),0) bytes, count(CASE WHEN status='pending' AND unpublished=0 AND deleting=0 THEN 1 END) pending,count(CASE WHEN status='approved' THEN 1 END) approved,count(CASE WHEN unpublished=1 AND deleting=0 THEN 1 END) unpublished FROM submissions").first()]);return reply({ok:true,submissions:rows.results,count:count.n,stats})}
+
+ if(r.method==='GET'&&a==='overview'){
+   const [stats,visitors,recent,activity,settings]=await Promise.all([
+     q(`SELECT
+       COUNT(*) total,
+       COALESCE(SUM(file_size),0) bytes,
+       COUNT(CASE WHEN status='pending'
+         AND unpublished=0 AND deleting=0 THEN 1 END) pending,
+       COUNT(CASE WHEN status='approved'
+         AND unpublished=0 AND deleting=0 THEN 1 END) approved,
+       COUNT(CASE WHEN status='rejected'
+         AND deleting=0 THEN 1 END) rejected,
+       COUNT(CASE WHEN unpublished=1
+         AND deleting=0 THEN 1 END) unpublished
+       FROM submissions`).first(),
+
+     q('SELECT COUNT(*) total FROM site_visitors').first(),
+
+     q(`SELECT id,subject,batch,semester,
+       material_type,status,unpublished,deleting
+       FROM submissions ORDER BY id DESC LIMIT 5`).all(),
+
+     q(`SELECT id,action,submission_id,created_at
+       FROM admin_activity ORDER BY id DESC LIMIT 5`).all(),
+
+     q("SELECT value FROM admin_settings WHERE key='public_uploads'").first()
+   ]);
+
+   return reply({
+     ok:true,
+     stats,
+     visitors:Number(visitors?.total||0),
+     recent:recent.results,
+     activity:activity.results,
+     uploadsEnabled:
+       settings?.value==='true'&&e.UPLOADS_ENABLED==='true',
+     databaseConnected:true
+   });
+ }
  if(r.method==='GET'&&a==='activity')return reply({ok:true,activity:(await q('SELECT * FROM admin_activity ORDER BY id DESC LIMIT 100').all()).results});
  if(r.method==='POST'&&r.headers.get('Origin')!==u.origin)fail('Invalid origin',403);
  if(a==='notifications'&&r.method==='GET')return reply({notifications:(await q('SELECT * FROM notifications ORDER BY id DESC LIMIT 100').all()).results});
