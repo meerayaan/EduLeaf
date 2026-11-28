@@ -1274,3 +1274,113 @@ footer {
   margin-top:18px;
 }
 
+
+/* PREMIUM FILE MANAGEMENT */
+
+#uploadProgress {
+  background:#0d0d0f;
+  border:1px solid #34302a;
+  border-radius:11px;
+  padding:13px;
+  margin:14px 0;
+}
+
+.progress-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  margin-bottom:10px;
+}
+
+#progressPercent {
+  color:#d5b46b;
+  font-variant-numeric:tabular-nums;
+}
+
+#progressBar {
+  appearance:none;
+  width:100%;
+  height:7px;
+  border:0;
+  border-radius:10px;
+  overflow:hidden;
+  background:#292929;
+}
+
+#progressBar::-webkit-progress-bar {
+  background:#292929;
+}
+
+#progressBar::-webkit-progress-value {
+  background:linear-gradient(90deg,#9d793d,#e4c580);
+  border-radius:10px;
+}
+
+#progressBar::-moz-progress-bar {
+  background:#d5b46b;
+}
+
+#uploadProgress small {
+  display:block;
+  font-size:10px;
+  margin-top:8px;
+}
+
+#filePreview {
+  width:min(94%,850px);
+  padding:14px;
+  border:1px solid #34302a;
+  background:#101012;
+  border-radius:14px;
+}
+
+.preview-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+
+.preview-heading h2 {
+  font-size:18px;
+  margin:0 0 5px;
+}
+
+.preview-heading small {
+  overflow-wrap:anywhere;
+  font-size:11px;
+}
+
+#previewContent {
+  background:#080809;
+  border-radius:9px;
+  overflow:hidden;
+}
+
+#previewContent iframe {
+  width:100%;
+  height:60dvh;
+  border:0;
+}
+
+#previewContent img {
+  display:block;
+  max-width:100%;
+  max-height:60dvh;
+  object-fit:contain;
+  margin:auto;
+}
+
+#previewMessage {
+  font-size:11px;
+  color:#a1a1aa;
+  line-height:1.5;
+  margin:12px 0;
+}
+
+#previewDownload {
+  width:100%;
+}
+

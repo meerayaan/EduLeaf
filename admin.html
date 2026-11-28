@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>EduLeaf Admin 3.0</title><link rel="stylesheet" href="/assets/admin/dashboard.css"><meta name="robots" content="noindex,nofollow"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; frame-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>EduLeaf Admin 3.0</title><link rel="stylesheet" href="/assets/admin/dashboard.css"><meta name="robots" content="noindex,nofollow"></head><body>
 <aside class="admin-sidebar" id="sidebar">
   <div class="sidebar-brand">
     <strong>EduLeaf</strong>
@@ -166,7 +166,16 @@ fill="none" stroke="currentColor" stroke-width="1.6">
     <h3>Administrative activity</h3>
     <button id="openActivity" class="secondary">Refresh activity</button>
     </section>
-    <p id="message" role="status"></p><p data-workspace="materials" id="resultCount"></p><div data-workspace="materials" id="items"></div><div data-workspace="materials" class="row"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></section></main><dialog id="editor"><h2 id="editorTitle"></h2><form id="editForm"><div id="fields"></div><p id="editMessage" role="status"></p><div class="row"><button id="save">Save</button><button type="button" id="cancel" class="secondary">Cancel</button></div></form></dialog><footer>EduLeaf · Developed by Ayan Altaf Mir</footer><script src="/assets/admin/dashboard.js" defer></script>
+    <p id="message" role="status"></p><p data-workspace="materials" id="resultCount"></p><div data-workspace="materials" id="items"></div><div data-workspace="materials" class="row"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></section></main><dialog id="editor"><h2 id="editorTitle"></h2><form id="editForm"><div id="fields"></div>
+<div id="uploadProgress" hidden>
+  <div class="progress-heading">
+    <span id="progressStatus">Uploading...</span>
+    <strong id="progressPercent">0%</strong>
+  </div>
+  <progress id="progressBar" max="100" value="0"></progress>
+  <small>Please keep this page open.</small>
+</div>
+<p id="editMessage" role="status"></p><div class="row"><button id="save">Save</button><button type="button" id="cancel" class="secondary">Cancel</button></div></form></dialog><footer>EduLeaf · Developed by Ayan Altaf Mir</footer><script src="/assets/admin/dashboard.js" defer></script>
     <script src="/assets/admin/navigation.js" defer></script><dialog id="noticeAdmin"><h2>Notifications</h2><form id="noticeForm"><input type="hidden" name="id"><label>Type<select name="kind"><option>announcement</option><option>feature</option><option>syllabus</option><option>maintenance</option></select></label><label>Title<input name="title" maxlength="120" required></label><label>Message<textarea name="body" maxlength="1000" required></textarea></label><label>Maintenance duration (days)<input name="days" type="number" min="1" max="365" value="7" required></label><button>Publish / save</button> <button type="reset" class="secondary">New</button></form><p id="noticeAdminStatus" role="status"></p><div id="noticeAdminList"></div><button id="noticeAdminClose" class="secondary">Close</button></dialog>
 <dialog id="premiumConfirm">
   <div class="confirm-symbol" id="confirmSymbol">!</div>
@@ -187,5 +196,27 @@ fill="none" stroke="currentColor" stroke-width="1.6">
       Confirm
     </button>
   </div>
+</dialog>
+
+<dialog id="filePreview">
+  <div class="preview-heading">
+    <div>
+      <h2>File preview</h2>
+      <small id="previewName"></small>
+    </div>
+    <button id="closePreview" type="button"
+      class="secondary" aria-label="Close preview">
+      Close
+    </button>
+  </div>
+
+  <div id="previewContent"></div>
+
+  <p id="previewMessage" role="status"></p>
+
+  <button id="previewDownload" type="button"
+    class="secondary" disabled>
+    Download original
+  </button>
 </dialog>
 </body></html>

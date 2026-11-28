@@ -13,7 +13,21 @@ a.dataset.status=status;
 a.append(el('p',status,'tag'),el('h3',x.subject),el('p',`${x.batch} · Semester ${x.semester} · ${x.category}`),el('p',x.material_type),el('p',x.file_name),el('p',x.description||''),el('small',`#${x.id} · ${x.contributor||'Anonymous'}`));const row=el('div','','row');const act=(name,label,cls)=>row.append(btn(label,()=>run(async()=>{if(!await premiumConfirm(
   label+' #'+x.id+'?',
   name==='delete'
-))return;const d=await(await api(name,x.id,null)).json();await load();$('message').textContent=d.warning||label+' completed';}),cls));if(!x.deleting){row.append(btn('Download',()=>run(async()=>{const s=session,b=await(await api('download',x.id)).blob();if(s!==session)return;const u=URL.createObjectURL(b),l=el('a');l.href=u;l.download=x.file_name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)})),btn('Edit',()=>run(()=>editor('edit',x))),btn('Replace',()=>run(()=>editor('replace',x))));if(status==='pending'){act('approve','Approve');act('reject','Reject','danger')}if(status==='approved')act('unpublish','Unpublish');if(status==='unpublished')act('republish','Republish');if(status==='rejected')act('restore','Restore to pending')}act('delete',x.deleting?'Retry permanent deletion':'Permanently delete','danger');const check=el('input');check.type='checkbox';check.setAttribute('aria-label','Select submission '+x.id);check.dataset.selection=String(x.id);check.onchange=()=>{if(check.checked)selected.add(x.id);else selected.delete(x.id);syncSelection()};const label=el('label','Select #'+x.id+' ');label.prepend(check);a.prepend(label);a.append(row);$('items').append(a)}function field(name,label,tag='input',value='',options=[]){const l=el('label',label),n=el(tag);n.name=name;if(tag==='select'){for(const v of options){const o=el('option',v);o.value=v;n.append(o)}}n.value=value;l.append(n);$('fields').append(l);return n}async function editor(action,x={}){const s=session;editAction=action;editId=x.id;$('fields').replaceChildren();$('editMessage').textContent='';$('editorTitle').textContent=action==='upload'?'Upload material':action==='edit'?'Edit details':'Replace file (returns to pending)';if(action!=='replace'){if(!courses){const r=await fetch('/courses.json');if(!r.ok)throw Error('Catalogue unavailable');courses=await r.json()}if(s!==session)return;const b=field('batch','Batch','select',x.batch||'2026',['2024','2025','2026']),sem=field('semester','Semester','select',String(x.semester||1),['1','2','3','4','5','6','7','8']),cat=field('category','Category','select',x.category||'Major',['Major','Minor','MDC','AEC','SEC','VAC','Other']),sub=field('subject','Subject','select');function update(){sub.replaceChildren();const vals=new Set(courses.filter(c=>c.batch===b.value&&Number(c.semester.startsWith('Ist')?'1':c.semester.match(/^\d+/)?.[0])===Number(sem.value)&&(groups[c.category.split(' ')[0]]||'Other')===cat.value).map(c=>c.name+' | '+c.code));for(const v of [...vals].sort()){const o=el('option',v);o.value=v;sub.append(o)}}b.onchange=sem.onchange=cat.onchange=update;update();if(x.subject)sub.value=x.subject;sub.required=true;field('type','Material type','select',x.material_type||types[0],types);field('details','Description','textarea',x.description||'').maxLength=1000;field('contributor','Contributor','input',x.contributor||'').maxLength=100;if(action==='edit')field('file_name','Filename','input',x.file_name).required=true}if(action!=='edit'){const f=field('file','File (max 10 MB)');f.type='file';f.accept='.pdf,.jpg,.jpeg,.png,.docx';f.required=true;const p=field('permission','I have permission to share this file');p.type='checkbox';p.required=true;p.value='on'}$('editor').showModal()}$('editForm').onsubmit=async ev=>{ev.preventDefault();if(busy)return;busy=true;const s=session;$('save').disabled=true;try{const d=await(await api(editAction,editId,new FormData(ev.target))).json();if(s!==session)return;$('editor').close();await load();$('message').textContent=d.warning||'Saved successfully'}catch(e){if(s===session)$('editMessage').textContent=e.message}finally{busy=false;$('save').disabled=false}};$('cancel').onclick=()=>$('editor').close();
+))return;const d=await(await api(name,x.id,null)).json();await load();$('message').textContent=d.warning||label+' completed';}),cls));if(!x.deleting){
+if(/\.(pdf|png|jpe?g)$/i.test(x.file_name)){
+  row.append(btn('Preview',()=>run(()=>previewFile(x))));
+}
+row.append(btn('Download',()=>run(async()=>{const s=session,b=await(await api('download',x.id)).blob();if(s!==session)return;const u=URL.createObjectURL(b),l=el('a');l.href=u;l.download=x.file_name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)})),btn('Edit',()=>run(()=>editor('edit',x))),btn('Replace',()=>run(()=>editor('replace',x))));if(status==='pending'){act('approve','Approve');act('reject','Reject','danger')}if(status==='approved')act('unpublish','Unpublish');if(status==='unpublished')act('republish','Republish');if(status==='rejected')act('restore','Restore to pending')}act('delete',x.deleting?'Retry permanent deletion':'Permanently delete','danger');const check=el('input');check.type='checkbox';check.setAttribute('aria-label','Select submission '+x.id);check.dataset.selection=String(x.id);check.onchange=()=>{if(check.checked)selected.add(x.id);else selected.delete(x.id);syncSelection()};const label=el('label','Select #'+x.id+' ');label.prepend(check);a.prepend(label);a.append(row);$('items').append(a)}function field(name,label,tag='input',value='',options=[]){const l=el('label',label),n=el(tag);n.name=name;if(tag==='select'){for(const v of options){const o=el('option',v);o.value=v;n.append(o)}}n.value=value;l.append(n);$('fields').append(l);return n}async function editor(action,x={}){const s=session;editAction=action;editId=x.id;$('fields').replaceChildren();$('editMessage').textContent='';$('editorTitle').textContent=action==='upload'?'Upload material':action==='edit'?'Edit details':'Replace file (returns to pending)';if(action!=='replace'){if(!courses){const r=await fetch('/courses.json');if(!r.ok)throw Error('Catalogue unavailable');courses=await r.json()}if(s!==session)return;const b=field('batch','Batch','select',x.batch||'2026',['2024','2025','2026']),sem=field('semester','Semester','select',String(x.semester||1),['1','2','3','4','5','6','7','8']),cat=field('category','Category','select',x.category||'Major',['Major','Minor','MDC','AEC','SEC','VAC','Other']),sub=field('subject','Subject','select');function update(){sub.replaceChildren();const vals=new Set(courses.filter(c=>c.batch===b.value&&Number(c.semester.startsWith('Ist')?'1':c.semester.match(/^\d+/)?.[0])===Number(sem.value)&&(groups[c.category.split(' ')[0]]||'Other')===cat.value).map(c=>c.name+' | '+c.code));for(const v of [...vals].sort()){const o=el('option',v);o.value=v;sub.append(o)}}b.onchange=sem.onchange=cat.onchange=update;update();if(x.subject)sub.value=x.subject;sub.required=true;field('type','Material type','select',x.material_type||types[0],types);field('details','Description','textarea',x.description||'').maxLength=1000;field('contributor','Contributor','input',x.contributor||'').maxLength=100;if(action==='edit')field('file_name','Filename','input',x.file_name).required=true}if(action!=='edit'){const f=field('file','File (max 10 MB)');f.type='file';f.accept='.pdf,.jpg,.jpeg,.png,.docx';f.required=true;const p=field('permission','I have permission to share this file');p.type='checkbox';p.required=true;p.value='on'}$('editor').showModal()}$('editForm').onsubmit=async ev=>{ev.preventDefault();if(busy)return;busy=true;const s=session;$('save').disabled=true;try{
+const payload=new FormData(ev.target);
+const d=editAction==='edit'
+  ?await(await api(editAction,editId,payload)).json()
+  :await uploadWithProgress(editAction,editId,payload);
+if(s!==session)return;$('editor').close();await load();$('message').textContent=d.warning||'Saved successfully'}catch(e){if(s===session)$('editMessage').textContent=e.message}finally{
+  busy=false;
+  $('save').disabled=false;
+  $('cancel').disabled=false;
+  $('uploadProgress').hidden=true;
+}};$('cancel').onclick=()=>$('editor').close();
 async function initializeDashboard(){
   try {
     const response = await fetch(
@@ -341,4 +355,172 @@ function premiumConfirm(message,danger=false){
     dialog.showModal();
     cancel.focus();
   });
+}
+
+
+/* Real upload progress */
+
+function uploadWithProgress(action,id,body){
+  return new Promise((resolve,reject)=>{
+    const url=new URL('/api/admin',location.origin);
+
+    url.searchParams.set('action',action);
+
+    if(id!=null)url.searchParams.set('id',id);
+
+    const xhr=new XMLHttpRequest();
+
+    $('uploadProgress').hidden=false;
+    $('progressBar').value=0;
+    $('progressPercent').textContent='0%';
+    $('progressStatus').textContent='Uploading...';
+    $('cancel').disabled=true;
+
+    xhr.open('POST',url.href);
+    xhr.timeout=180000;
+    xhr.responseType='json';
+
+    xhr.upload.onprogress=event=>{
+      if(!event.lengthComputable)return;
+
+      const percent=Math.min(
+        100,Math.round(event.loaded/event.total*100)
+      );
+
+      $('progressBar').value=percent;
+      $('progressPercent').textContent=percent+'%';
+
+      if(percent===100){
+        $('progressStatus').textContent=
+          'Processing securely...';
+      }
+    };
+
+    xhr.onload=()=>{
+      if(xhr.status===401){
+        location.replace('/admin-login.html');
+        reject(Error('Session expired'));
+        return;
+      }
+
+      if(xhr.status>=200&&xhr.status<300&&xhr.response?.ok){
+        resolve(xhr.response);
+      }else{
+        reject(Error(
+          xhr.response?.error||
+          'Upload failed. HTTP '+xhr.status
+        ));
+      }
+    };
+
+    xhr.onerror=()=>reject(
+      Error('Connection interrupted. Refresh before retrying.')
+    );
+
+    xhr.ontimeout=()=>reject(
+      Error('Request timed out. Check materials before retrying.')
+    );
+
+    xhr.onabort=()=>reject(Error('Upload cancelled'));
+
+    xhr.send(body);
+  });
+}
+
+$('editor').addEventListener('cancel',event=>{
+  if(busy)event.preventDefault();
+});
+
+/* Authenticated file preview */
+
+let previewURL=null;
+
+function clearPreview(){
+  $('previewContent').replaceChildren();
+
+  if(previewURL){
+    URL.revokeObjectURL(previewURL);
+    previewURL=null;
+  }
+
+  $('previewDownload').disabled=true;
+  $('previewDownload').onclick=null;
+}
+
+$('closePreview').onclick=()=>{
+  $('filePreview').close();
+};
+
+$('filePreview').addEventListener('close',clearPreview);
+
+async function previewFile(x){
+  clearPreview();
+
+  const dialog=$('filePreview');
+
+  $('previewName').textContent=x.file_name;
+  $('previewMessage').textContent='Loading file...';
+
+  dialog.showModal();
+
+  try{
+    const response=await api('download',x.id);
+    const bytes=await response.arrayBuffer();
+
+    if(!dialog.open)return;
+
+    const ext=x.file_name.split('.').pop().toLowerCase();
+
+    const mime={
+      pdf:'application/pdf',
+      png:'image/png',
+      jpg:'image/jpeg',
+      jpeg:'image/jpeg'
+    }[ext];
+
+    if(!mime)throw Error('Preview format not supported');
+
+    previewURL=URL.createObjectURL(
+      new Blob([bytes],{type:mime})
+    );
+
+    if(ext==='pdf'){
+      const frame=document.createElement('iframe');
+
+      frame.title='Isolated PDF preview';
+      frame.setAttribute('sandbox','');
+      frame.referrerPolicy='no-referrer';
+      frame.src=previewURL;
+
+      $('previewContent').append(frame);
+
+      $('previewMessage').textContent=
+        'If your browser cannot display this PDF, use Download original.';
+    }else{
+      const img=document.createElement('img');
+
+      img.alt='Uploaded material preview';
+      img.src=previewURL;
+
+      $('previewContent').append(img);
+      $('previewMessage').textContent='';
+    }
+
+    $('previewDownload').disabled=false;
+
+    $('previewDownload').onclick=()=>{
+      if(!previewURL)return;
+
+      const link=document.createElement('a');
+      link.href=previewURL;
+      link.download=x.file_name;
+
+      document.body.append(link);
+      link.click();
+      link.remove();
+    };
+
+  }catch(error){
+    $('previewMessage').textContent=error.message;
+  }
 }
