@@ -1,5 +1,5 @@
 
-'use strict';const $=id=>document.getElementById(id);let secret='',session=0,page=1,count=0,busy=false,courses=null,editAction='',editId;const types=['Study Notes','Previous Year Question Papers','Solved Papers','Important Questions','Other'];const groups={MAJOR:'Major',MINOR:'Minor',MULTIDISCIPLINARY:'MDC',ABILITY:'AEC',SKILL:'SEC',VALUE:'VAC'};const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};const btn=(text,fn,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};async function api(action,id,body,params={}){const u=new URL('/api/admin',location.origin);u.searchParams.set('action',action);if(id!=null)u.searchParams.set('id',id);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const res=await fetch(u,{method:body!==undefined?'POST':'GET',body,cache:'no-store',credentials:'same-origin',redirect:'error'});if(res.status===401){location.replace('/admin-login.html');throw Error('Session expired')}if(!res.ok){let d;try{d=await res.json()}catch{}throw Error(d?.error||'HTTP '+res.status)}return res}async function load(){const s=session;const d=await(await api('list',null,undefined,{page,search:$('search').value,status:$('filter').value,
+'use strict';const $=id=>document.getElementById(id);let secret='',session=0,page=1,count=0,busy=false,courses=null,editAction='',editId;const types=['Study Notes','Previous Year Question Papers','Solved Papers','Important Questions','Other'];const groups={MAJOR:'Major',MINOR:'Minor',MULTIDISCIPLINARY:'MDC',ABILITY:'AEC',SKILL:'SEC',VALUE:'VAC'};const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};const btn=(text,fn,cls='secondary')=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};async function api(action,id,body,params={}){const u=new URL('/api/admin',location.origin);u.searchParams.set('action',action);if(id!=null)u.searchParams.set('id',id);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);const res=await fetch(u,{method:body!==undefined?'POST':'GET',body,cache:'no-store',credentials:'same-origin',redirect:'error'});if(res.status===401){location.replace('/admin/login.html');throw Error('Session expired')}if(!res.ok){let d;try{d=await res.json()}catch{}throw Error(d?.error||'HTTP '+res.status)}return res}async function load(){const s=session;const d=await(await api('list',null,undefined,{page,search:$('search').value,status:$('filter').value,
 batch:$('filterBatch').value,
 semester:$('filterSemester').value,
 category:$('filterCategory').value,
@@ -36,7 +36,7 @@ async function initializeDashboard(){
     );
 
     if(response.status===401){
-      location.replace('/admin-login.html');
+      location.replace('/admin/login.html');
       return;
     }
 
@@ -57,7 +57,7 @@ async function initializeDashboard(){
 
 $('loginForm').onsubmit=e=>{
   e.preventDefault();
-  location.replace('/admin-login.html');
+  location.replace('/admin/login.html');
 };
 
 $('logout').onclick=async()=>{
@@ -72,7 +72,7 @@ $('logout').onclick=async()=>{
     if(!response.ok)
       throw Error('Logout failed. Please retry.');
 
-    location.replace('/admin-login.html');
+    location.replace('/admin/login.html');
   }catch(error){
     $('message').textContent=error.message;
   }
@@ -447,7 +447,7 @@ function uploadWithProgress(action,id,body){
 
     xhr.onload=()=>{
       if(xhr.status===401){
-        location.replace('/admin-login.html');
+        location.replace('/admin/login.html');
         reject(Error('Session expired'));
         return;
       }

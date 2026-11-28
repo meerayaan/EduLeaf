@@ -1,0 +1,324 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; frame-src blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><title>EduLeaf Admin 3.0</title><link rel="stylesheet" href="/assets/admin/dashboard.css"><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="icon" href="/admin/icon-192.png">
+<link rel="apple-touch-icon" href="/admin/icon-192.png">
+<link rel="stylesheet" href="/assets/admin/pwa.css">
+<script src="/assets/admin/pwa.js" defer></script>
+<meta name="theme-color" content="#09090b"></head><body>
+<aside class="admin-sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <strong>EduLeaf</strong>
+    
+  </div>
+  
+    <div class="sidebar-account">
+      <span class="account-avatar">A</span>
+      <div>
+        <strong>Administrator</strong>
+        <small>Admin workspace</small>
+      </div>
+    </div>
+    <nav aria-label="Admin navigation">
+    
+    <div class="nav-label">WORKSPACE</div>
+    <button data-view="overview">Dashboard</button>
+    <div class="nav-label">MANAGEMENT</div>
+    <button data-view="submissions">Submissions</button>
+    <button data-view="library">Material library</button>
+    <button data-view="upload">Upload material</button>
+    <div class="nav-label">SYSTEM</div>
+    <button data-view="notifications">Notifications</button>
+    <button data-view="activity">Activity logs</button>
+    <button data-view="settings">Website controls</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <a href="/" target="_blank" rel="noopener">Visit website</a>
+    <button id="sidebarLogout" type="button">Sign out</button>
+  </div>
+</aside>
+
+<header>
+<button id="menuToggle" class="secondary"
+aria-label="Toggle navigation"
+aria-expanded="false">
+<svg width="21" height="21" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
+<path d="M4 6h16M4 12h16M4 18h16"/>
+</svg>
+</button>
+
+<div class="header-brand">
+<img src="/icon.svg" alt="" width="34" height="34">
+<h1>EduLeaf</h1>
+</div>
+<div class="account">
+<button id="profileToggle" type="button"
+aria-label="Administrator account"
+aria-expanded="false">
+<svg viewBox="0 0 24 24" width="21" height="21"
+fill="none" stroke="currentColor" stroke-width="1.6">
+<circle cx="12" cy="8" r="3"/>
+<path d="M5 21v-3a7 7 0 0 1 14 0v3"/>
+</svg>
+</button>
+<div id="profileMenu" hidden>
+<strong>Administrator</strong>
+<small>EduLeaf account</small>
+<button id="logout" hidden>Sign out</button>
+</div>
+</div>
+</header><main><section id="login" class="panel"><h2>Connecting securely...</h2><form id="loginForm"><button type="submit">Return to sign in</button></form><p id="loginMessage" role="status"></p></section><section id="dashboard" hidden><div class="workspace-heading">
+    
+    <h2 id="workspaceTitle">Dashboard</h2>
+    <p id="workspaceDescription">Manage your educational platform.</p>
+    </div><div data-workspace="overview">
+<div id="systemHealth" class="system-health">
+  <span class="health-dot"></span>
+  <span id="databaseHealth">Checking database...</span>
+  <span id="communityHealth">Checking uploads...</span>
+</div>
+<div id="stats" class="stats"></div></div><div data-workspace="overview" class="row" style="margin-top:16px"><button id="upload" class="secondary">Upload material</button><button id="manageNotices" class="secondary">Notifications</button><button id="activity" class="secondary">Activity log</button><button id="refresh" class="secondary">Refresh</button></div>
+<section data-workspace="overview" class="overview-feed">
+  <div class="feed-heading">
+    <h3>Recent submissions</h3>
+    <button type="button" id="viewRecent">View all</button>
+  </div>
+  <div id="recentSubmissions" class="feed-list">
+    Loading...
+  </div>
+</section>
+
+<section data-workspace="overview" class="overview-feed">
+  <div class="feed-heading">
+    <h3>Recent activity</h3>
+    <button type="button" id="viewActivity">View all</button>
+  </div>
+  <div id="recentActivity" class="feed-list">
+    Loading...
+  </div>
+</section>
+
+<section data-workspace="materials" class="material-filters">
+  <div class="filter-heading">
+    <strong>Filter materials</strong>
+    <button id="resetFilters" type="button" class="secondary">
+      Reset
+    </button>
+  </div>
+
+  <div class="filter-grid">
+    <label>Batch
+      <select id="filterBatch">
+        <option value="">All batches</option>
+        <option>2026</option>
+        <option>2025</option>
+        <option>2024</option>
+      </select>
+    </label>
+
+    <label>Semester
+      <select id="filterSemester">
+        <option value="">All semesters</option>
+        <option>1</option><option>2</option>
+        <option>3</option><option>4</option>
+        <option>5</option><option>6</option>
+        <option>7</option><option>8</option>
+      </select>
+    </label>
+
+    <label>Category
+      <select id="filterCategory">
+        <option value="">All categories</option>
+        <option>Major</option>
+        <option>Minor</option>
+        <option>MDC</option>
+        <option>AEC</option>
+        <option>SEC</option>
+        <option>VAC</option>
+        <option>Other</option>
+      </select>
+    </label>
+
+    <label>Material type
+      <select id="filterType">
+        <option value="">All types</option>
+        <option>Study Notes</option>
+        <option>Previous Year Question Papers</option>
+        <option>Solved Papers</option>
+        <option>Important Questions</option>
+        <option>Other</option>
+      </select>
+    </label>
+  </div>
+
+  <label>Subject name or code
+    <input id="filterSubject"
+      type="search"
+      maxlength="200"
+      placeholder="Search subject">
+  </label>
+</section>
+<div data-workspace="materials" class="row" style="margin-top:12px"><input id="search" type="search" placeholder="Search materials" aria-label="Search materials"><select id="filter" aria-label="Status"><option value="">All statuses</option><option>pending</option><option>approved</option><option>rejected</option><option>unpublished</option><option>deleting</option></select><button id="apply">Search</button></div>
+<section data-workspace="settings" class="panel platform-panel">
+
+  <div class="platform-status">
+    <span class="platform-dot"></span>
+    <div>
+      <small>Website status</small>
+      <strong id="platformStatus">Checking...</strong>
+    </div>
+  </div>
+
+  <form id="platformForm">
+    <h3>Platform controls</h3>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Maintenance mode</strong>
+        <small>Temporarily pause public resources</small>
+      </span>
+      <input type="checkbox" name="maintenance">
+    </label>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Study notes</strong>
+        <small>Enable the notes library</small>
+      </span>
+      <input type="checkbox" name="notes">
+    </label>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Previous year papers</strong>
+        <small>Enable the question paper library</small>
+      </span>
+      <input type="checkbox" name="pyq">
+    </label>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Material requests</strong>
+        <small>Enable the request form</small>
+      </span>
+      <input type="checkbox" name="requests">
+    </label>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Homepage announcement</strong>
+        <small>Display an important message</small>
+      </span>
+      <input type="checkbox" name="announcement">
+    </label>
+
+    <label>Announcement title
+      <input name="title" maxlength="120">
+    </label>
+
+    <label>Announcement message
+      <textarea name="message" maxlength="1000"
+        rows="4"></textarea>
+    </label>
+
+    <button id="savePlatform" disabled>
+      Save website settings
+    </button>
+
+    <p id="platformMessage" role="status"></p>
+  </form>
+</section>
+<section data-workspace="settings" class="panel"><h3>Community uploads</h3><p id="uploadState">Checking…</p><button id="toggleUploads" disabled>Change setting</button></section><section data-workspace="materials" class="panel"><h3>Bulk management</h3><div class="row"><button id="selectAll" class="secondary">Select page</button><button id="clearAll" class="secondary">Clear selection</button><span id="selectedCount">0 selected</span></div><div class="row" style="margin-top:10px"><select id="bulkAction" aria-label="Bulk action"><option value="approve">Approve</option><option value="reject">Reject</option><option value="unpublish">Unpublish</option><option value="republish">Republish</option><option value="restore">Restore</option><option value="delete">Permanently delete</option></select><button id="bulkRun" disabled>Apply to selected</button></div><small>Selection applies to this page only. Ineligible items are skipped.</small></section><section data-workspace="upload" class="panel">
+    <h3>Direct material upload</h3>
+    <p>Add a new resource to your platform.</p>
+    <button id="openUpload" class="secondary">Upload material</button>
+    </section>
+    <section data-workspace="notifications" class="panel">
+    <h3>Notification centre</h3>
+    <p>Create and manage platform announcements.</p>
+    <button id="openNotices" class="secondary">Manage notifications</button>
+    </section>
+    <section data-workspace="activity" class="panel">
+    <h3>Administrative activity</h3>
+    <button id="openActivity" class="secondary">Refresh activity</button>
+    </section>
+    <p id="message" role="status"></p><p data-workspace="materials" id="resultCount"></p><div data-workspace="materials" id="items"></div><div data-workspace="materials" class="row"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></section></main><dialog id="editor"><h2 id="editorTitle"></h2><form id="editForm"><div id="fields"></div>
+<div id="uploadProgress" hidden>
+  <div class="progress-heading">
+    <span id="progressStatus">Uploading...</span>
+    <strong id="progressPercent">0%</strong>
+  </div>
+  <progress id="progressBar" max="100" value="0"></progress>
+  <small>Please keep this page open.</small>
+</div>
+<p id="editMessage" role="status"></p><div class="row"><button id="save">Save</button><button type="button" id="cancel" class="secondary">Cancel</button></div></form></dialog><footer>EduLeaf · Developed by Ayan Altaf Mir</footer><script src="/assets/admin/dashboard.js" defer></script>
+    <script src="/assets/admin/navigation.js" defer></script><dialog id="noticeAdmin"><h2>Notifications</h2><form id="noticeForm"><input type="hidden" name="id"><label>Type<select name="kind"><option>announcement</option><option>feature</option><option>syllabus</option><option>maintenance</option></select></label><label>Title<input name="title" maxlength="120" required></label><label>Message<textarea name="body" maxlength="1000" required></textarea></label><label>Maintenance duration (days)<input name="days" type="number" min="1" max="365" value="7" required></label><button>Publish / save</button> <button type="reset" class="secondary">New</button></form><p id="noticeAdminStatus" role="status"></p>
+<div class="notice-summary" id="noticeSummary"></div>
+
+<div class="notice-filters">
+  <label>Status
+    <select id="noticeStatusFilter">
+      <option value="">All notifications</option>
+      <option value="active">Active</option>
+      <option value="expired">Expired</option>
+    </select>
+  </label>
+
+  <label>Type
+    <select id="noticeTypeFilter">
+      <option value="">All types</option>
+      <option value="notes">Study notes</option>
+      <option value="pyq">Question papers</option>
+      <option value="syllabus">Syllabus</option>
+      <option value="feature">New features</option>
+      <option value="announcement">Announcements</option>
+      <option value="maintenance">Maintenance</option>
+    </select>
+  </label>
+</div>
+
+<div id="noticeAdminList"></div>
+<button id="noticeAdminClose" class="secondary">Close</button></dialog>
+<dialog id="premiumConfirm">
+  <div class="confirm-symbol" id="confirmSymbol">!</div>
+  <h2 id="confirmTitle">Confirm action</h2>
+  <p id="confirmText"></p>
+
+  <label id="confirmDeleteLabel" hidden>
+    Type DELETE to continue
+    <input id="confirmDeleteInput"
+      autocomplete="off"
+      spellcheck="false">
+  </label>
+
+  <div class="confirm-buttons">
+    <button type="button" id="confirmCancel"
+      class="secondary">Cancel</button>
+    <button type="button" id="confirmAccept">
+      Confirm
+    </button>
+  </div>
+</dialog>
+
+<dialog id="filePreview">
+  <div class="preview-heading">
+    <div>
+      <h2>File preview</h2>
+      <small id="previewName"></small>
+    </div>
+    <button id="closePreview" type="button"
+      class="secondary" aria-label="Close preview">
+      Close
+    </button>
+  </div>
+
+  <div id="previewContent"></div>
+
+  <p id="previewMessage" role="status"></p>
+
+  <button id="previewDownload" type="button"
+    class="secondary" disabled>
+    Download original
+  </button>
+</dialog>
+</body></html>

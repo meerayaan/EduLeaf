@@ -51,7 +51,7 @@ form.addEventListener('submit', async event => {
 
     message.className = 'success';
     message.textContent = 'Authentication successful.';
-    location.replace('/admin.html');
+    location.replace('/admin/');
   } catch(error) {
     message.textContent = error instanceof SyntaxError
       ? 'Service unavailable. Please try again.'
@@ -68,5 +68,5 @@ fetch('/api/admin-auth?action=session',{
   credentials:'same-origin',
   cache:'no-store'
 }).then(response=>{
-  if(response.ok) location.replace('/admin.html');
+  if(response.ok) location.replace('/admin/');
 }).catch(()=>{});
