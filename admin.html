@@ -4,9 +4,18 @@
     <strong>EduLeaf</strong>
     
   </div>
-  <nav aria-label="Admin navigation">
+  
+    <div class="sidebar-account">
+      <span class="account-avatar">A</span>
+      <div>
+        <strong>Administrator</strong>
+        <small>Admin workspace</small>
+      </div>
+    </div>
+    <nav aria-label="Admin navigation">
+    
     <div class="nav-label">WORKSPACE</div>
-    <button data-view="overview">Overview</button>
+    <button data-view="overview">Dashboard</button>
     <div class="nav-label">MANAGEMENT</div>
     <button data-view="submissions">Submissions</button>
     <button data-view="library">Material library</button>
@@ -18,7 +27,7 @@
   </nav>
   <div class="sidebar-bottom">
     <a href="/" target="_blank" rel="noopener">Visit website</a>
-    <small>EduLeaf Administration</small>
+    <button id="sidebarLogout" type="button">Sign out</button>
   </div>
 </aside>
 
@@ -53,8 +62,8 @@ fill="none" stroke="currentColor" stroke-width="1.6">
 </div>
 </div>
 </header><main><section id="login" class="panel"><h2>Connecting securely...</h2><form id="loginForm"><button type="submit">Return to sign in</button></form><p id="loginMessage" role="status"></p></section><section id="dashboard" hidden><div class="workspace-heading">
-    <small>ADMIN WORKSPACE</small>
-    <h2 id="workspaceTitle">Overview</h2>
+    
+    <h2 id="workspaceTitle">Dashboard</h2>
     <p id="workspaceDescription">Manage your educational platform.</p>
     </div><div data-workspace="overview"><div id="stats" class="stats"></div></div><div data-workspace="overview" class="row" style="margin-top:16px"><button id="upload" class="secondary">Upload material</button><button id="manageNotices" class="secondary">Notifications</button><button id="activity" class="secondary">Activity log</button><button id="refresh" class="secondary">Refresh</button></div><div data-workspace="materials" class="row" style="margin-top:12px"><input id="search" type="search" placeholder="Search materials" aria-label="Search materials"><select id="filter" aria-label="Status"><option value="">All statuses</option><option>pending</option><option>approved</option><option>rejected</option><option>unpublished</option><option>deleting</option></select><button id="apply">Search</button></div><section data-workspace="settings" class="panel"><h3>Community uploads</h3><p id="uploadState">Checking…</p><button id="toggleUploads" disabled>Change setting</button></section><section data-workspace="materials" class="panel"><h3>Bulk management</h3><div class="row"><button id="selectAll" class="secondary">Select page</button><button id="clearAll" class="secondary">Clear selection</button><span id="selectedCount">0 selected</span></div><div class="row" style="margin-top:10px"><select id="bulkAction" aria-label="Bulk action"><option value="approve">Approve</option><option value="reject">Reject</option><option value="unpublish">Unpublish</option><option value="republish">Republish</option><option value="restore">Restore</option><option value="delete">Permanently delete</option></select><button id="bulkRun" disabled>Apply to selected</button></div><small>Selection applies to this page only. Ineligible items are skipped.</small></section><section data-workspace="upload" class="panel">
     <h3>Direct material upload</h3>

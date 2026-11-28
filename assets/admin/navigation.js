@@ -7,7 +7,7 @@
   const description=document.getElementById('workspaceDescription');
 
   const workspaces={
-    overview:['Overview','Manage your educational platform.'],
+    overview:['Dashboard','Platform overview'],
     submissions:['Submissions','Review community contributions.'],
     library:['Material library','Manage your study materials.'],
     upload:['Upload material','Add resources to your platform.'],
@@ -232,4 +232,101 @@
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape')close();
   });
+})();
+
+
+/* Premium workspace layout */
+(()=>{
+  const sidebar=document.getElementById('sidebar');
+  const brand=sidebar.querySelector('.sidebar-brand');
+  const close=document.getElementById('royalClose');
+  if(close)brand.appendChild(close);
+
+  const logout=document.getElementById('sidebarLogout');
+  logout.addEventListener('click',()=>{
+    document.getElementById('logout').click();
+  });
+
+  const svg=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+
+  const actions=[
+    ['upload','Upload material','Add study resources',
+      '<path d="M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5"/>'],
+    ['manageNotices','Notifications','Publish announcements',
+      '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'],
+    ['activity','Activity logs','Review administrative actions',
+      '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']
+  ];
+
+  const container=document.getElementById('upload').parentElement;
+  container.classList.add('premium-actions');
+
+  const heading=document.createElement('h3');
+  heading.className='quick-title';
+  heading.textContent='Quick actions';
+  container.prepend(heading);
+
+  actions.forEach(([id,title,description,path])=>{
+    const button=document.getElementById(id);
+    button.classList.add('premium-action');
+    button.innerHTML=
+      '<span class="action-icon">'+svg(path)+'</span>'+
+      '<span class="action-copy"><strong>'+title+
+      '</strong><small>'+description+'</small></span>'+
+      '<span class="action-arrow">'+svg('<path d="m9 18 6-6-6-6"/>')+'</span>';
+  });
+
+  const refresh=document.getElementById('refresh');
+  const workspace=document.querySelector('.workspace-heading');
+
+  refresh.classList.add('premium-refresh');
+  refresh.innerHTML=svg('<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/>');
+  refresh.setAttribute('aria-label','Refresh dashboard');
+  refresh.title='Refresh dashboard';
+  workspace.appendChild(refresh);
+
+  const stats=document.getElementById('stats');
+
+  function arrange(){
+    const cards=[...stats.querySelectorAll('article')];
+
+    cards.forEach(card=>{
+      const label=card.querySelector('small');
+      if(!label)return;
+
+      const key=label.textContent.trim().toLowerCase();
+
+      if(key==='total'||key==='total materials'){
+        card.dataset.metric='total';
+        if(label.textContent!=='Total materials')
+          label.textContent='Total materials';
+      }else if(key.includes('size')||key.includes('storage')){
+        card.dataset.metric='storage';
+        if(label.textContent!=='Storage used')
+          label.textContent='Storage used';
+      }else if(key.includes('unpublished')){
+        card.dataset.metric='unpublished';
+      }else if(key.includes('approved')){
+        card.dataset.metric='approved';
+      }else if(key.includes('pending')){
+        card.dataset.metric='pending';
+      }
+    });
+  }
+
+  new MutationObserver(arrange).observe(stats,{
+    childList:true,subtree:true
+  });
+  arrange();
+
+  function updateRefresh(){
+    refresh.hidden=document.getElementById('workspaceTitle')
+      .textContent!=='Dashboard';
+  }
+
+  new MutationObserver(updateRefresh).observe(
+    document.getElementById('workspaceTitle'),
+    {childList:true,subtree:true}
+  );
+  updateRefresh();
 })();
