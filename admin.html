@@ -152,7 +152,77 @@ fill="none" stroke="currentColor" stroke-width="1.6">
       placeholder="Search subject">
   </label>
 </section>
-<div data-workspace="materials" class="row" style="margin-top:12px"><input id="search" type="search" placeholder="Search materials" aria-label="Search materials"><select id="filter" aria-label="Status"><option value="">All statuses</option><option>pending</option><option>approved</option><option>rejected</option><option>unpublished</option><option>deleting</option></select><button id="apply">Search</button></div><section data-workspace="settings" class="panel"><h3>Community uploads</h3><p id="uploadState">Checking…</p><button id="toggleUploads" disabled>Change setting</button></section><section data-workspace="materials" class="panel"><h3>Bulk management</h3><div class="row"><button id="selectAll" class="secondary">Select page</button><button id="clearAll" class="secondary">Clear selection</button><span id="selectedCount">0 selected</span></div><div class="row" style="margin-top:10px"><select id="bulkAction" aria-label="Bulk action"><option value="approve">Approve</option><option value="reject">Reject</option><option value="unpublish">Unpublish</option><option value="republish">Republish</option><option value="restore">Restore</option><option value="delete">Permanently delete</option></select><button id="bulkRun" disabled>Apply to selected</button></div><small>Selection applies to this page only. Ineligible items are skipped.</small></section><section data-workspace="upload" class="panel">
+<div data-workspace="materials" class="row" style="margin-top:12px"><input id="search" type="search" placeholder="Search materials" aria-label="Search materials"><select id="filter" aria-label="Status"><option value="">All statuses</option><option>pending</option><option>approved</option><option>rejected</option><option>unpublished</option><option>deleting</option></select><button id="apply">Search</button></div>
+<section data-workspace="settings" class="panel platform-panel">
+
+  <div class="platform-status">
+    <span class="platform-dot"></span>
+    <div>
+      <small>Website status</small>
+      <strong id="platformStatus">Checking...</strong>
+    </div>
+  </div>
+
+  <form id="platformForm">
+    <h3>Platform controls</h3>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Maintenance mode</strong>
+        <small>Temporarily pause public resources</small>
+      </span>
+      <input type="checkbox" name="maintenance">
+    </label>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Study notes</strong>
+        <small>Enable the notes library</small>
+      </span>
+      <input type="checkbox" name="notes">
+    </label>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Previous year papers</strong>
+        <small>Enable the question paper library</small>
+      </span>
+      <input type="checkbox" name="pyq">
+    </label>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Material requests</strong>
+        <small>Enable the request form</small>
+      </span>
+      <input type="checkbox" name="requests">
+    </label>
+
+    <label class="platform-toggle">
+      <span>
+        <strong>Homepage announcement</strong>
+        <small>Display an important message</small>
+      </span>
+      <input type="checkbox" name="announcement">
+    </label>
+
+    <label>Announcement title
+      <input name="title" maxlength="120">
+    </label>
+
+    <label>Announcement message
+      <textarea name="message" maxlength="1000"
+        rows="4"></textarea>
+    </label>
+
+    <button id="savePlatform" disabled>
+      Save website settings
+    </button>
+
+    <p id="platformMessage" role="status"></p>
+  </form>
+</section>
+<section data-workspace="settings" class="panel"><h3>Community uploads</h3><p id="uploadState">Checking…</p><button id="toggleUploads" disabled>Change setting</button></section><section data-workspace="materials" class="panel"><h3>Bulk management</h3><div class="row"><button id="selectAll" class="secondary">Select page</button><button id="clearAll" class="secondary">Clear selection</button><span id="selectedCount">0 selected</span></div><div class="row" style="margin-top:10px"><select id="bulkAction" aria-label="Bulk action"><option value="approve">Approve</option><option value="reject">Reject</option><option value="unpublish">Unpublish</option><option value="republish">Republish</option><option value="restore">Restore</option><option value="delete">Permanently delete</option></select><button id="bulkRun" disabled>Apply to selected</button></div><small>Selection applies to this page only. Ineligible items are skipped.</small></section><section data-workspace="upload" class="panel">
     <h3>Direct material upload</h3>
     <p>Add a new resource to your platform.</p>
     <button id="openUpload" class="secondary">Upload material</button>

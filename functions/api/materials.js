@@ -1,3 +1,8 @@
+import {
+  platformSettings,
+  materialEnabled
+} from './_shared/platform.js';
+
 export async function onRequest({ request, env }) {
   const headers = {
     "Cache-Control": "no-store",
@@ -23,6 +28,11 @@ export async function onRequest({ request, env }) {
   }
 
   try {
+    const settings=await platformSettings(env);
+
+    if(settings.maintenance)
+      return reply({error:'Website under maintenance.'},503);
+
     const url = new URL(request.url);
     const action = url.searchParams.get("action") || "list";
 
@@ -43,12 +53,16 @@ export async function onRequest({ request, env }) {
         return reply({ error: "Invalid parameters." }, 400);
       }
 
+      
+      if(!materialEnabled(settings,type))
+        return reply({error:'Resource temporarily disabled.'},503);
+
       const { results } = await env.DB.prepare(`
         SELECT id, batch, semester, category,
                subject, material_type, description,
                file_name, file_size
         FROM submissions
-        WHERE status = 'approved'
+        WHERE status = 'approved' AND deleting=0 AND unpublished=0
           AND batch = ?
           AND semester = ?
           AND category = ?
@@ -78,14 +92,18 @@ export async function onRequest({ request, env }) {
       }
 
       const row = await env.DB.prepare(`
-        SELECT file_key, file_name
+        SELECT file_key, file_name, material_type
         FROM submissions
-        WHERE id = ? AND status = 'approved'
+        WHERE id = ? AND status = 'approved' AND deleting=0 AND unpublished=0
       `).bind(id).first();
 
       if (!row || !row.file_key) {
         return reply({ error: "File not found." }, 404);
       }
+
+      
+      if(!materialEnabled(settings,row.material_type))
+        return reply({error:'Resource temporarily disabled.'},503);
 
       const file = await env.FILES.get(
         row.file_key, "arrayBuffer"

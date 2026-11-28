@@ -1,4 +1,9 @@
 import {
+  platformSettings,
+  materialEnabled
+} from './_shared/platform.js';
+
+import {
   fingerprint,
   duplicateError
 } from './_shared/fingerprint.js';
@@ -36,6 +41,12 @@ export async function onRequestPost({ request, env }) {
   let key;
 
   try {
+    
+    const platform=await platformSettings(env);
+
+    if(platform.maintenance)
+      return reply({error:'Website under maintenance.'},503);
+
     const setting = await env.DB.prepare("SELECT value FROM admin_settings WHERE key = 'public_uploads'").first();
     if (setting?.value !== "true") {
       return reply({ error: "Uploads are temporarily disabled." }, 503);
@@ -299,6 +310,13 @@ export async function onRequestPost({ request, env }) {
     if (currentSetting?.value !== "true") {
       return reply({ error: "Uploads are temporarily disabled." }, 503);
     }
+    
+    const latestPlatform=await platformSettings(env);
+
+    if(!latestPlatform.uploads||
+       !materialEnabled(latestPlatform,type))
+      return reply({error:'Uploads temporarily unavailable.'},503);
+
     await env.FILES.put(key, bytes);
 
     const result = await env.DB.prepare(`

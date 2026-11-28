@@ -44,7 +44,7 @@ async function initializeDashboard(){
       throw Error('Authentication service unavailable');
 
     await load();
-    await loadSettings();
+    await loadSettings();await loadPlatform();
 
     $('login').hidden=true;
     $('dashboard').hidden=false;
@@ -524,3 +524,75 @@ async function previewFile(x){
     $('previewMessage').textContent=error.message;
   }
 }
+
+
+/* Website Control Centre */
+
+async function loadPlatform(){
+  const form=$('platformForm');
+  $('savePlatform').disabled=true;
+
+  try{
+    const d=await(await api('platform')).json();
+    const settings=d.settings;
+
+    for(const name of [
+      'maintenance','notes','pyq',
+      'requests','announcement'
+    ]){
+      form.elements[name].checked=settings[name];
+    }
+
+    form.elements.title.value=settings.title;
+    form.elements.message.value=settings.message;
+
+    $('platformStatus').textContent=
+      settings.maintenance?'Maintenance mode':'Operational';
+
+    $('platformStatus').dataset.maintenance=
+      String(settings.maintenance);
+
+    $('savePlatform').disabled=false;
+    $('platformMessage').textContent='';
+
+  }catch(error){
+    $('platformStatus').textContent='Unavailable';
+    $('platformMessage').textContent=error.message;
+  }
+}
+
+$('platformForm').onsubmit=event=>{
+  event.preventDefault();
+
+  run(async()=>{
+    const form=event.target;
+
+    if(!await premiumConfirm(
+      'Apply these settings to the website?'
+    ))return;
+
+    const body=new FormData(form);
+
+    for(const name of [
+      'maintenance','notes','pyq',
+      'requests','announcement'
+    ]){
+      body.set(name,String(form.elements[name].checked));
+    }
+
+    $('savePlatform').disabled=true;
+
+    try{
+      await api('platform',null,body);
+      await loadPlatform();
+      $('platformMessage').textContent='Settings saved';
+    }catch(error){
+      $('platformMessage').textContent=error.message;
+      $('savePlatform').disabled=false;
+    }
+  });
+};
+
+document.querySelector(
+  '[data-view="settings"]'
+).addEventListener('click',loadPlatform);

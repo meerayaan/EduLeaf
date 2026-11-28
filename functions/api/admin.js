@@ -1,3 +1,4 @@
+import {platformSettings} from './_shared/platform.js';
 import {
   fingerprint,
   duplicateError
@@ -117,6 +118,65 @@ const [rows,count,stats]=await Promise.all([q('SELECT * FROM submissions '+where
  if(r.method==='POST'&&r.headers.get('Origin')!==u.origin)fail('Invalid origin',403);
  if(a==='notifications'&&r.method==='GET')return reply({notifications:(await q('SELECT * FROM notifications ORDER BY id DESC LIMIT 100').all()).results});
  if(a==='notifications'&&r.method==='POST'){const f=await form(),op=String(f.get('op')||''),nid=Number(f.get('id'));if(op==='delete'){if(!Number.isSafeInteger(nid)||nid<1)fail('Invalid ID');await q('DELETE FROM notifications WHERE id=?',nid).run();return reply({ok:true})}const kind=String(f.get('kind')||''),title=String(f.get('title')||'').trim(),body=String(f.get('body')||'').trim(),days=Number(f.get('days'));const duration={syllabus:15,feature:30,announcement:30,maintenance:days}[kind];if(!['syllabus','feature','announcement','maintenance'].includes(kind)||!Number.isInteger(duration)||duration<1||duration>365||!title||title.length>120||!body||body.length>1000)fail('Invalid notification');if(op==='edit'){if(!Number.isSafeInteger(nid)||nid<1)fail('Invalid ID');const result=await q("UPDATE notifications SET kind=?,title=?,body=?,expires_at=datetime('now',?) WHERE id=? AND submission_id IS NULL",kind,title,body,'+'+duration+' days',nid).run();if(!result.meta.changes)fail('Manual notification not found',404)}else if(op==='publish'){await q("INSERT INTO notifications(kind,title,body,expires_at) VALUES(?,?,?,datetime('now',?))",kind,title,body,'+'+duration+' days').run()}else fail('Invalid action');return reply({ok:true})}
+
+ if(a==='platform'&&r.method==='GET'){
+   return reply({
+     ok:true,
+     settings:await platformSettings(e)
+   });
+ }
+
+ if(a==='platform'&&r.method==='POST'){
+   const f=await form();
+
+   const keys={
+     maintenance:'maintenance',
+     notes:'notes_enabled',
+     pyq:'pyq_enabled',
+     requests:'requests_enabled',
+     announcement:'announcement_enabled'
+   };
+
+   const statements=[];
+
+   for(const [field,key] of Object.entries(keys)){
+     const value=String(f.get(field)||'');
+
+     if(!['true','false'].includes(value))
+       fail('Invalid platform setting');
+
+     statements.push(q(
+       'INSERT INTO admin_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+       key,value
+     ));
+   }
+
+   const title=String(f.get('title')||'').trim();
+   const message=String(f.get('message')||'').trim();
+
+   if(title.length>120||message.length>1000)
+     fail('Announcement too long');
+
+   if(f.get('announcement')==='true'&&(!title||!message))
+     fail('Enter announcement title and message');
+
+   for(const [key,value] of [
+     ['announcement_title',title],
+     ['announcement_message',message]
+   ]){
+     statements.push(q(
+       'INSERT INTO admin_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+       key,value
+     ));
+   }
+
+   statements.push(log('platform_settings',null));
+
+   await e.DB.batch(statements);
+
+   return reply({ok:true});
+ }
+
  if(a==='settings'&&r.method==='GET'){const row=await q("SELECT value FROM admin_settings WHERE key='public_uploads'").first();return reply({ok:true,enabled:row?.value==='true',environmentEnabled:e.UPLOADS_ENABLED==='true'})}
  if(a==='settings'&&r.method==='POST'){const value=u.searchParams.get('enabled');if(!['true','false'].includes(value))fail('Invalid setting');await e.DB.batch([q("INSERT INTO admin_settings(key,value) VALUES('public_uploads',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",value),log('public_uploads',null,value)]);return reply({ok:true})}
  if(a==='upload'&&r.method==='POST'){const f=await form(),m=await metadata(f),x=await file(f);if(f.get('permission')!=='on')fail('Confirm permission');await e.FILES.put(x.key,x.bytes);let result;try{result=await q("INSERT INTO submissions(batch,semester,category,subject,material_type,description,contributor,file_name,file_key,file_size,file_hash,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,'pending')",...m,x.name,x.key,x.size,x.hash).run()}catch(err){await e.FILES.delete(x.key).catch(()=>{});throw err}await log(a,result.meta.last_row_id).run().catch(()=>{});return reply({ok:true,id:result.meta.last_row_id},201)}
