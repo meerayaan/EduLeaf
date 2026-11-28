@@ -41,7 +41,34 @@ export async function onRequest({request:r,env:e}) {
  async function metadata(f){const get=(k,n=200)=>String(f.get(k)||'').trim().slice(0,n);const b=get('batch'),s=Number(get('semester')),c=get('category'),sub=get('subject'),t=get('type');if(!['2024','2025','2026'].includes(b)||!Number.isInteger(s)||s<1||s>8||!['Study Notes','Previous Year Question Papers','Solved Papers','Important Questions','Other'].includes(t))fail('Invalid details');const res=await fetch(new URL('/courses.json',u));if(!res.ok)fail('Catalogue unavailable',503);const courses=await res.json(),groups={MAJOR:'Major',MINOR:'Minor',MULTIDISCIPLINARY:'MDC',ABILITY:'AEC',SKILL:'SEC',VALUE:'VAC'};if(!courses.some(x=>x.batch===b&&Number(x.semester.startsWith('Ist')?'1':x.semester.match(/^\d+/)?.[0])===s&&(groups[x.category.split(' ')[0]]||'Other')===c&&x.name+' | '+x.code===sub))fail('Invalid course selection');return [b,s,c,sub,t,get('details',1000),get('contributor',100)]}
  async function file(f){const x=f.get('file');if(!(x instanceof File)||!x.size||x.size>max)fail('Choose a file up to 10 MB');const ext=x.name.split('.').pop().toLowerCase(),sig={pdf:[37,80,68,70,45],jpg:[255,216,255],jpeg:[255,216,255],png:[137,80,78,71,13,10,26,10],docx:[80,75,3,4]}[ext];const bytes=await x.arrayBuffer(),v=new Uint8Array(bytes);if(!Array.isArray(sig)||!sig.every((b,i)=>v[i]===b))fail('Invalid file format');return {key:'pending/'+crypto.randomUUID()+'.'+ext,name:x.name.replace(/[\\/\x00-\x1f]/g,'_').slice(0,200),size:x.size,bytes}}
  try{
- if(r.method==='GET'&&a==='list'){const page=Math.max(1,Math.min(100000,Number(u.searchParams.get('page'))||1));const search=(u.searchParams.get('search')||'').slice(0,200),status=u.searchParams.get('status')||'';const where="WHERE (?='' OR instr(lower(subject||' '||file_name||' '||batch||' '||coalesce(contributor,'')||' '||category||' '||semester||' '||material_type),lower(?))>0) AND (?='' OR CASE WHEN deleting=1 THEN 'deleting' WHEN unpublished=1 THEN 'unpublished' ELSE status END=?)";const args=[search,search,status,status];const [rows,count,stats]=await Promise.all([q('SELECT * FROM submissions '+where+' ORDER BY id DESC LIMIT 25 OFFSET ?',...args,(page-1)*25).all(),q('SELECT count(*) n FROM submissions '+where,...args).first(),q("SELECT count(*) total,coalesce(sum(file_size),0) bytes, count(CASE WHEN status='pending' AND unpublished=0 AND deleting=0 THEN 1 END) pending,count(CASE WHEN status='approved' THEN 1 END) approved,count(CASE WHEN unpublished=1 AND deleting=0 THEN 1 END) unpublished FROM submissions").first()]);return reply({ok:true,submissions:rows.results,count:count.n,stats})}
+ if(r.method==='GET'&&a==='list'){const page=Math.max(1,Math.min(100000,Number(u.searchParams.get('page'))||1));const search=(u.searchParams.get('search')||'').slice(0,200),status=u.searchParams.get('status')||'';const where="WHERE (?='' OR instr(lower(subject||' '||file_name||' '||batch||' '||coalesce(contributor,'')||' '||category||' '||semester||' '||material_type),lower(?))>0) AND (?='' OR CASE WHEN deleting=1 THEN 'deleting' WHEN unpublished=1 THEN 'unpublished' ELSE status END=?) AND (?='' OR batch=?) AND (?='' OR CAST(semester AS TEXT)=?) AND (?='' OR category=?) AND (?='' OR material_type=?) AND (?='' OR instr(lower(subject),lower(?))>0)";
+const batch=u.searchParams.get('batch')||'';
+const semester=u.searchParams.get('semester')||'';
+const category=u.searchParams.get('category')||'';
+const type=u.searchParams.get('type')||'';
+const subject=(u.searchParams.get('subject')||'').slice(0,200);
+
+if(batch&&!['2024','2025','2026'].includes(batch))
+  fail('Invalid batch');
+
+if(semester&&!/^[1-8]$/.test(semester))
+  fail('Invalid semester');
+
+if(category&&!['Major','Minor','MDC','AEC','SEC','VAC','Other'].includes(category))
+  fail('Invalid category');
+
+if(type&&!['Study Notes','Previous Year Question Papers','Solved Papers','Important Questions','Other'].includes(type))
+  fail('Invalid material type');
+
+const args=[
+  search,search,status,status,
+  batch,batch,
+  semester,semester,
+  category,category,
+  type,type,
+  subject,subject
+];
+const [rows,count,stats]=await Promise.all([q('SELECT * FROM submissions '+where+' ORDER BY id DESC LIMIT 25 OFFSET ?',...args,(page-1)*25).all(),q('SELECT count(*) n FROM submissions '+where,...args).first(),q("SELECT count(*) total,coalesce(sum(file_size),0) bytes, count(CASE WHEN status='pending' AND unpublished=0 AND deleting=0 THEN 1 END) pending,count(CASE WHEN status='approved' THEN 1 END) approved,count(CASE WHEN unpublished=1 AND deleting=0 THEN 1 END) unpublished FROM submissions").first()]);return reply({ok:true,submissions:rows.results,count:count.n,stats})}
 
  if(r.method==='GET'&&a==='overview'){
    const [stats,visitors,recent,activity,settings]=await Promise.all([

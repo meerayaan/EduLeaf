@@ -91,6 +91,67 @@ fill="none" stroke="currentColor" stroke-width="1.6">
     Loading...
   </div>
 </section>
+
+<section data-workspace="materials" class="material-filters">
+  <div class="filter-heading">
+    <strong>Filter materials</strong>
+    <button id="resetFilters" type="button" class="secondary">
+      Reset
+    </button>
+  </div>
+
+  <div class="filter-grid">
+    <label>Batch
+      <select id="filterBatch">
+        <option value="">All batches</option>
+        <option>2026</option>
+        <option>2025</option>
+        <option>2024</option>
+      </select>
+    </label>
+
+    <label>Semester
+      <select id="filterSemester">
+        <option value="">All semesters</option>
+        <option>1</option><option>2</option>
+        <option>3</option><option>4</option>
+        <option>5</option><option>6</option>
+        <option>7</option><option>8</option>
+      </select>
+    </label>
+
+    <label>Category
+      <select id="filterCategory">
+        <option value="">All categories</option>
+        <option>Major</option>
+        <option>Minor</option>
+        <option>MDC</option>
+        <option>AEC</option>
+        <option>SEC</option>
+        <option>VAC</option>
+        <option>Other</option>
+      </select>
+    </label>
+
+    <label>Material type
+      <select id="filterType">
+        <option value="">All types</option>
+        <option>Study Notes</option>
+        <option>Previous Year Question Papers</option>
+        <option>Solved Papers</option>
+        <option>Important Questions</option>
+        <option>Other</option>
+      </select>
+    </label>
+  </div>
+
+  <label>Subject name or code
+    <input id="filterSubject"
+      type="search"
+      maxlength="200"
+      placeholder="Search subject">
+  </label>
+</section>
 <div data-workspace="materials" class="row" style="margin-top:12px"><input id="search" type="search" placeholder="Search materials" aria-label="Search materials"><select id="filter" aria-label="Status"><option value="">All statuses</option><option>pending</option><option>approved</option><option>rejected</option><option>unpublished</option><option>deleting</option></select><button id="apply">Search</button></div><section data-workspace="settings" class="panel"><h3>Community uploads</h3><p id="uploadState">Checking…</p><button id="toggleUploads" disabled>Change setting</button></section><section data-workspace="materials" class="panel"><h3>Bulk management</h3><div class="row"><button id="selectAll" class="secondary">Select page</button><button id="clearAll" class="secondary">Clear selection</button><span id="selectedCount">0 selected</span></div><div class="row" style="margin-top:10px"><select id="bulkAction" aria-label="Bulk action"><option value="approve">Approve</option><option value="reject">Reject</option><option value="unpublish">Unpublish</option><option value="republish">Republish</option><option value="restore">Restore</option><option value="delete">Permanently delete</option></select><button id="bulkRun" disabled>Apply to selected</button></div><small>Selection applies to this page only. Ineligible items are skipped.</small></section><section data-workspace="upload" class="panel">
     <h3>Direct material upload</h3>
     <p>Add a new resource to your platform.</p>
@@ -105,5 +166,26 @@ fill="none" stroke="currentColor" stroke-width="1.6">
     <h3>Administrative activity</h3>
     <button id="openActivity" class="secondary">Refresh activity</button>
     </section>
-    <p id="message" role="status"></p><div data-workspace="materials" id="items"></div><div data-workspace="materials" class="row"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></section></main><dialog id="editor"><h2 id="editorTitle"></h2><form id="editForm"><div id="fields"></div><p id="editMessage" role="status"></p><div class="row"><button id="save">Save</button><button type="button" id="cancel" class="secondary">Cancel</button></div></form></dialog><footer>EduLeaf · Developed by Ayan Altaf Mir</footer><script src="/assets/admin/dashboard.js" defer></script>
-    <script src="/assets/admin/navigation.js" defer></script><dialog id="noticeAdmin"><h2>Notifications</h2><form id="noticeForm"><input type="hidden" name="id"><label>Type<select name="kind"><option>announcement</option><option>feature</option><option>syllabus</option><option>maintenance</option></select></label><label>Title<input name="title" maxlength="120" required></label><label>Message<textarea name="body" maxlength="1000" required></textarea></label><label>Maintenance duration (days)<input name="days" type="number" min="1" max="365" value="7" required></label><button>Publish / save</button> <button type="reset" class="secondary">New</button></form><p id="noticeAdminStatus" role="status"></p><div id="noticeAdminList"></div><button id="noticeAdminClose" class="secondary">Close</button></dialog></body></html>
+    <p id="message" role="status"></p><p data-workspace="materials" id="resultCount"></p><div data-workspace="materials" id="items"></div><div data-workspace="materials" class="row"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></section></main><dialog id="editor"><h2 id="editorTitle"></h2><form id="editForm"><div id="fields"></div><p id="editMessage" role="status"></p><div class="row"><button id="save">Save</button><button type="button" id="cancel" class="secondary">Cancel</button></div></form></dialog><footer>EduLeaf · Developed by Ayan Altaf Mir</footer><script src="/assets/admin/dashboard.js" defer></script>
+    <script src="/assets/admin/navigation.js" defer></script><dialog id="noticeAdmin"><h2>Notifications</h2><form id="noticeForm"><input type="hidden" name="id"><label>Type<select name="kind"><option>announcement</option><option>feature</option><option>syllabus</option><option>maintenance</option></select></label><label>Title<input name="title" maxlength="120" required></label><label>Message<textarea name="body" maxlength="1000" required></textarea></label><label>Maintenance duration (days)<input name="days" type="number" min="1" max="365" value="7" required></label><button>Publish / save</button> <button type="reset" class="secondary">New</button></form><p id="noticeAdminStatus" role="status"></p><div id="noticeAdminList"></div><button id="noticeAdminClose" class="secondary">Close</button></dialog>
+<dialog id="premiumConfirm">
+  <div class="confirm-symbol" id="confirmSymbol">!</div>
+  <h2 id="confirmTitle">Confirm action</h2>
+  <p id="confirmText"></p>
+
+  <label id="confirmDeleteLabel" hidden>
+    Type DELETE to continue
+    <input id="confirmDeleteInput"
+      autocomplete="off"
+      spellcheck="false">
+  </label>
+
+  <div class="confirm-buttons">
+    <button type="button" id="confirmCancel"
+      class="secondary">Cancel</button>
+    <button type="button" id="confirmAccept">
+      Confirm
+    </button>
+  </div>
+</dialog>
+</body></html>
