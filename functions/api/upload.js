@@ -1,3 +1,8 @@
+import {
+  fingerprint,
+  duplicateError
+} from './_shared/fingerprint.js';
+
 export async function onRequestPost({ request, env }) {
   const reply = (body, status = 200) =>
     Response.json(body, {
@@ -265,6 +270,29 @@ export async function onRequestPost({ request, env }) {
       return reply({ error: "Invalid file format." }, 400);
     }
 
+    
+    const fileHash = await fingerprint(bytes);
+
+    const duplicate = await env.DB.prepare(`
+      SELECT 1 FROM submissions
+      WHERE batch=?
+        AND semester=?
+        AND category=?
+        AND subject=?
+        AND material_type=?
+        AND file_hash=?
+      LIMIT 1
+    `).bind(
+      batch, semester, category,
+      subject, type, fileHash
+    ).first();
+
+    if (duplicate) {
+      return reply({
+        error: "Identical material has already been submitted for this course."
+      }, 409);
+    }
+
     key = "pending/" + crypto.randomUUID() + "." + ext;
 
     const currentSetting = await env.DB.prepare("SELECT value FROM admin_settings WHERE key = 'public_uploads'").first();
@@ -277,12 +305,12 @@ export async function onRequestPost({ request, env }) {
       INSERT INTO submissions (
         batch, semester, category, subject,
         material_type, description, contributor,
-        file_name, file_key, file_size, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+        file_name, file_key, file_size, file_hash, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
     `).bind(
       batch, semester, category, subject,
       type, details, contributor,
-      file.name.slice(0, 200), key, file.size
+      file.name.slice(0, 200), key, file.size, fileHash
     ).run();
 
     return reply({
@@ -296,6 +324,12 @@ export async function onRequestPost({ request, env }) {
       try {
         await env.FILES.delete(key);
       } catch {}
+    }
+
+    if (duplicateError(error)) {
+      return reply({
+        error: "Identical material has already been submitted for this course."
+      }, 409);
     }
 
     return reply({
