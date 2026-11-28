@@ -119,7 +119,7 @@
 
   const logo=sidebar.querySelector('.admin-brand-icon');
   if(logo){
-    logo.src='/icon-192.png';
+    logo.src='/icon.svg';
     logo.addEventListener('error',()=>{
       logo.style.display='none';
     });
@@ -133,7 +133,7 @@
   const close=document.createElement('button');
   close.id='royalClose';
   close.type='button';
-  close.textContent='Close ×';
+  close.textContent='×';
   close.setAttribute('aria-label','Close navigation');
   sidebar.prepend(close);
 
@@ -208,4 +208,28 @@
     });
     emptyState();
   }
+})();
+
+
+(()=>{
+  const button=document.getElementById('profileToggle');
+  const menu=document.getElementById('profileMenu');
+
+  function close(){
+    menu.hidden=true;
+    button.setAttribute('aria-expanded','false');
+  }
+
+  button.addEventListener('click',()=>{
+    menu.hidden=!menu.hidden;
+    button.setAttribute('aria-expanded',String(!menu.hidden));
+  });
+
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('.account'))close();
+  });
+
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape')close();
+  });
 })();
