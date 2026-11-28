@@ -453,9 +453,9 @@ html[data-theme=dark] {
   --surface:#111113;
   --soft:#1b1915;
   --line:#302b22;
-  --button-shade:#111113;
-  --button-rich:#111113;
-  --button-shadow:none;
+  --button-shade:linear-gradient(145deg,#302a20,#181715);
+  --button-rich:linear-gradient(145deg,#453820,#242018);
+  --button-shadow:0 3px 7px #0003;
 }
 
 html[data-theme=dark] body {
@@ -470,15 +470,7 @@ html[data-theme=dark] .visitor-counter {
   border-color:var(--line);
 }
 
-html[data-theme=dark] .btn.outline,
-html[data-theme=dark] .iconbtn,
-html[data-theme=dark] .footer-links a,
-html[data-theme=dark] nav.menu button {
-  background:#111113;
-  color:var(--green);
-  box-shadow:none;
-  border:1px solid var(--line);
-}
+
 
 html[data-theme=dark] header,
 html[data-theme=dark] footer,
