@@ -208,11 +208,11 @@ async function mountGoogle(){
       type:'standard',
       theme:document.documentElement.dataset.theme==='dark'
         ?'filled_black':'outline',
-      size:'large',
+      size:'medium',
       shape:'rectangular',
-      text:'continue_with',
+      text:'signin_with',
       logo_alignment:'left',
-      width:Math.min(320,Math.max(200,target.clientWidth-12))
+      width:Math.min(220,target.clientWidth)
     });
 
   }catch(error){
@@ -386,7 +386,7 @@ function render(){
         ?'<p class="student-caption" id="studentSync">Cloud account connected</p>'
         :'<div class="student-google" id="studentGoogle"></div>'+
           '<p class="student-caption">Optional account · Free academic access</p>'+
-          '<a class="student-guest" href="#home">Continue as guest →</a>')+
+          '<a class="student-guest" href="#home">Continue as guest</a>')+
     '</div>'+
     '<div class="student-eyebrow">PERSONAL WORKSPACE</div>'+
     '<div class="student-grid">'+
