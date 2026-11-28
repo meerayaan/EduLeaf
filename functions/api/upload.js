@@ -1,3 +1,4 @@
+import { studentSession } from './_shared/student.js';
 import {
   platformSettings,
   materialEnabled
@@ -41,7 +42,7 @@ export async function onRequestPost({ request, env }) {
   let key;
 
   try {
-    
+
     const platform=await platformSettings(env);
 
     if(platform.maintenance)
@@ -52,7 +53,7 @@ export async function onRequestPost({ request, env }) {
       return reply({ error: "Uploads are temporarily disabled." }, 503);
     }
 
-    
+
     if (!request.body) {
       return reply({ error: "Empty request." }, 400);
     }
@@ -281,7 +282,7 @@ export async function onRequestPost({ request, env }) {
       return reply({ error: "Invalid file format." }, 400);
     }
 
-    
+
     const fileHash = await fingerprint(bytes);
 
     key = "pending/" + crypto.randomUUID() + "." + ext;
@@ -290,12 +291,15 @@ export async function onRequestPost({ request, env }) {
     if (currentSetting?.value !== "true") {
       return reply({ error: "Uploads are temporarily disabled." }, 503);
     }
-    
+
     const latestPlatform=await platformSettings(env);
 
     if(!latestPlatform.uploads||
        !materialEnabled(latestPlatform,type))
       return reply({error:'Uploads temporarily unavailable.'},503);
+
+
+    const student=await studentSession(request,env);
 
     await env.FILES.put(key, bytes);
 
@@ -303,12 +307,12 @@ export async function onRequestPost({ request, env }) {
       INSERT INTO submissions (
         batch, semester, category, subject,
         material_type, description, contributor,
-        file_name, file_key, file_size, file_hash, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+        file_name, file_key, file_size, file_hash, status, student_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
     `).bind(
       batch, semester, category, subject,
       type, details, contributor,
-      file.name.replace(/[\\/\x00-\x1f\x7f]/g,"_").slice(0,200), key, file.size, fileHash
+      file.name.replace(/[\\/\x00-\x1f\x7f]/g,"_").slice(0,200), key, file.size, fileHash, student?.id || null
     ).run();
 
     return reply({

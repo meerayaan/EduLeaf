@@ -1,0 +1,138 @@
+.student-account {
+  max-width:680px;
+  margin:0 auto;
+}
+.student-identity {
+  padding:20px;
+  border:1px solid #d5b46b55;
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 100% 0,#d5b46b18,transparent 65%);
+  margin-bottom:16px;
+}
+.student-identity-row {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.student-avatar {
+  width:54px;
+  height:54px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border:1px solid #d5b46b77;
+  border-radius:50%;
+  background:#d5b46b12;
+  color:#d5b46b;
+  font-size:23px;
+  font-weight:600;
+}
+.student-eyebrow {
+  color:#b99a56;
+  font-size:10px;
+  letter-spacing:1.5px;
+  font-weight:700;
+}
+.student-identity h2 {
+  margin:5px 0;
+  overflow-wrap:anywhere;
+}
+.student-google {
+  display:flex;
+  justify-content:center;
+  padding:13px 0 5px;
+  min-height:48px;
+}
+.student-caption {
+  font-size:12px;
+  opacity:.75;
+  line-height:1.6;
+}
+.student-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0;
+}
+.student-tile {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:0;
+  padding:14px;
+  border:1px solid #d5b46b33;
+  border-radius:14px;
+  background:
+    radial-gradient(circle at 100% 100%,#d5b46b0d,transparent 75%);
+  color:inherit;
+  text-decoration:none;
+}
+.student-tile svg {
+  width:22px;
+  height:22px;
+  color:#d5b46b;
+}
+.student-tile strong {
+  font-size:14px;
+}
+.student-tile small {
+  font-size:11px;
+  opacity:.7;
+}
+.student-panel {
+  border:1px solid #d5b46b33;
+  border-radius:14px;
+  padding:14px;
+  margin:12px 0;
+}
+.student-panel h3 {
+  margin:0 0 10px;
+}
+.student-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.student-actions button {
+  cursor:pointer;
+}
+.student-danger {
+  border:1px solid #c56c6c66!important;
+  color:#c56c6c!important;
+  background:transparent!important;
+}
+.student-submission {
+  padding:12px 0;
+  border-bottom:1px solid #d5b46b22;
+  overflow-wrap:anywhere;
+}
+.student-submission:last-child {
+  border-bottom:0;
+}
+.student-status {
+  font-size:11px;
+  color:#b99a56;
+  text-transform:uppercase;
+  letter-spacing:.7px;
+}
+#studentAccountLink {
+  display:grid;
+  place-items:center;
+  color:inherit;
+  text-decoration:none;
+  flex-shrink:0;
+}
+#studentAccountLink svg {
+  width:21px;
+  height:21px;
+}
+html[data-theme=dark] .student-panel,
+html[data-theme=dark] .student-tile {
+  background-color:#0d0d0f;
+}
+html[data-theme=light] .student-panel,
+html[data-theme=light] .student-tile {
+  background-color:#fffdf7;
+}
