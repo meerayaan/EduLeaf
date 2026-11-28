@@ -8,6 +8,9 @@ const NONCE='__Host-eduleaf_student_nonce';
 export async function onRequest({request,env}){
   const url=new URL(request.url);
   const action=url.searchParams.get('action');
+  if(['challenge','login'].includes(action))
+    return reply({error:'Student sign-in is coming soon'},503);
+
   const q=(sql,...args)=>env.DB.prepare(sql).bind(...args);
 
   if(!env.DB)return reply({error:'Service unavailable'},503);
