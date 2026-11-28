@@ -53,7 +53,7 @@ export async function onRequest({ request, env }) {
         return reply({ error: "Invalid parameters." }, 400);
       }
 
-      
+
       if(!materialEnabled(settings,type))
         return reply({error:'Resource temporarily disabled.'},503);
 
@@ -84,7 +84,7 @@ export async function onRequest({ request, env }) {
       });
     }
 
-    if (action === "download") {
+    if (action === "download" || action === "preview") {
       const id = Number(url.searchParams.get("id"));
 
       if (!Number.isSafeInteger(id) || id < 1) {
@@ -101,7 +101,7 @@ export async function onRequest({ request, env }) {
         return reply({ error: "File not found." }, 404);
       }
 
-      
+
       if(!materialEnabled(settings,row.material_type))
         return reply({error:'Resource temporarily disabled.'},503);
 
@@ -127,14 +127,26 @@ export async function onRequest({ request, env }) {
         return reply({ error: "Unsupported file." }, 415);
       }
 
+
+      if (action === "preview" &&
+          !["pdf","jpg","jpeg","png"].includes(ext)) {
+        return reply({
+          error: "Preview unavailable. Download this file instead."
+        }, 415);
+      }
+
+      const disposition =
+        action === "preview" ? "inline" : "attachment";
+
       const filename = "EduLeaf-" + id + "." + ext;
+
 
       return new Response(file, {
         headers: {
           ...headers,
           "Content-Type": mimeTypes[ext],
           "Content-Disposition":
-            'attachment; filename="' + filename + '"',
+            disposition + '; filename="' + filename + '"',
           "Content-Security-Policy": "default-src 'none'; sandbox"
         }
       });
