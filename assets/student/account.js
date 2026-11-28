@@ -209,10 +209,10 @@ async function mountGoogle(){
       theme:document.documentElement.dataset.theme==='dark'
         ?'filled_black':'outline',
       size:'large',
-      shape:'pill',
+      shape:'rectangular',
       text:'continue_with',
       logo_alignment:'left',
-      width:Math.min(320,target.clientWidth||280)
+      width:Math.min(320,Math.max(200,target.clientWidth-12))
     });
 
   }catch(error){
@@ -220,7 +220,7 @@ async function mountGoogle(){
   }
 }
 
-const icons={
+const icons={shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M9 12l2 2 4-4',
   calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',
   bookmark:'M6 3h12v18l-6-4-6 4z',
   files:'M7 3h10l4 4v14H7z M17 3v5h4 M3 7v14',
@@ -235,7 +235,7 @@ function icon(name){
 function tile(title,caption,href,symbol){
   return '<a class="student-tile" href="'+href+'">'+
     icon(symbol)+'<strong>'+title+'</strong>'+
-    '<small>'+caption+'</small></a>';
+    '<span class="student-chevron">›</span></a>';
 }
 
 function button(label,id,danger=false){
@@ -377,16 +377,16 @@ function render(){
         '<div class="student-avatar" id="studentAvatar">'+
           icon('user')+
         '</div>'+
-        '<div><div class="student-eyebrow">YOUR ACADEMIC IDENTITY</div>'+
+        '<div><div class="student-eyebrow">STUDENT ACCOUNT</div>'+
           '<h2 id="studentName">Welcome, Student</h2>'+
-          '<div class="student-caption">Learn. Grow. Succeed.</div>'+
+          '<div class="student-caption">Your personal academic space</div>'+
         '</div>'+
       '</div>'+
       (student
         ?'<p class="student-caption" id="studentSync">Cloud account connected</p>'
         :'<div class="student-google" id="studentGoogle"></div>'+
           '<p class="student-caption">Optional account · Free academic access</p>'+
-          '<a class="btn" href="#home">Continue as Guest</a>')+
+          '<a class="student-guest" href="#home">Continue as guest →</a>')+
     '</div>'+
     '<div class="student-eyebrow">PERSONAL WORKSPACE</div>'+
     '<div class="student-grid">'+
@@ -394,6 +394,8 @@ function render(){
       tile('Saved Subjects','Your collection','#saved','bookmark')+
       tile('Submissions','Track contributions','#account/submissions','files')+
       tile('Cloud Sync','Across devices','#account/settings','cloud')+
+      tile('Privacy & Security','','#account/privacy','shield')+
+
     '</div>'+
     '<section class="student-panel" id="studentSubmissionPanel">'+
       '<h3>My Submissions</h3>'+
@@ -434,15 +436,22 @@ function render(){
     message('Connecting to account service…');
   }
 
-  submissions();
 
   const section=location.hash.split('/')[1];
+  const submissionPanel=document.getElementById('studentSubmissionPanel');
+  const settingsPanel=document.getElementById('studentSettings');
+
+  submissionPanel.hidden=section!=='submissions';
+  settingsPanel.hidden=!['settings','privacy'].includes(section);
+
+  if(section==='submissions')submissions();
 
   if(section==='submissions')
-    document.getElementById('studentSubmissionPanel').scrollIntoView();
+    submissionPanel.scrollIntoView({block:'nearest'});
 
-  if(section==='settings')
-    document.getElementById('studentSettings').scrollIntoView();
+  if(['settings','privacy'].includes(section))
+    settingsPanel.scrollIntoView({block:'nearest'});
+
 }
 
 window.eduRenderAccount=render;

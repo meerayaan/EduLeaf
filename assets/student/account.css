@@ -136,3 +136,116 @@ html[data-theme=light] .student-panel,
 html[data-theme=light] .student-tile {
   background-color:#fffdf7;
 }
+
+/* Royal compact account refinement */
+
+.student-account h1 {
+  font-size:24px;
+  margin:8px 0 14px;
+}
+.student-identity {
+  padding:14px;
+  border-radius:14px;
+  margin-bottom:16px;
+}
+.student-identity-row {
+  gap:11px;
+}
+.student-avatar {
+  width:42px;
+  height:42px;
+  font-size:16px;
+}
+.student-avatar svg {
+  width:23px;
+  height:23px;
+}
+.student-identity h2 {
+  font-size:19px;
+  margin:3px 0;
+}
+.student-eyebrow {
+  font-size:10px;
+  letter-spacing:1.1px;
+}
+.student-caption {
+  font-size:12px;
+  line-height:1.45;
+}
+.student-google {
+  padding:12px 0 4px;
+  min-height:0;
+  max-width:100%;
+}
+.student-google iframe {
+  color-scheme:light;
+  max-width:100%;
+}
+.student-identity .student-caption {
+  margin:5px 0;
+}
+.student-guest {
+  display:block;
+  padding:9px 0 3px;
+  text-align:center;
+  color:#b99a56;
+  font-size:13px;
+  text-decoration:none;
+}
+.student-grid {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  border:1px solid #d5b46b33;
+  border-radius:13px;
+  overflow:hidden;
+  margin:9px 0 14px;
+}
+.student-grid .student-tile {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:12px;
+  padding:12px 13px;
+  min-height:44px;
+  border:0;
+  border-radius:0;
+  background-image:none;
+}
+.student-grid .student-tile:not(:last-child) {
+  border-bottom:1px solid #d5b46b20;
+}
+.student-tile svg {
+  width:19px;
+  height:19px;
+  flex-shrink:0;
+}
+.student-tile strong {
+  font-size:13px;
+  font-weight:500;
+}
+.student-chevron {
+  margin-left:auto;
+  color:#b99a56;
+  font-size:21px;
+}
+.student-panel {
+  padding:12px;
+  margin:10px 0;
+}
+.student-panel h3 {
+  font-size:16px;
+}
+.student-panel[hidden] {
+  display:none!important;
+}
+#studentMessage:empty {
+  display:none;
+}
+.student-account .student-actions .btn {
+  font-size:12px;
+  padding:9px 12px;
+}
+html[data-theme=light] .student-guest {
+  color:#846324;
+}
