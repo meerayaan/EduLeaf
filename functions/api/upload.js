@@ -284,26 +284,6 @@ export async function onRequestPost({ request, env }) {
     
     const fileHash = await fingerprint(bytes);
 
-    const duplicate = await env.DB.prepare(`
-      SELECT 1 FROM submissions
-      WHERE batch=?
-        AND semester=?
-        AND category=?
-        AND subject=?
-        AND material_type=?
-        AND file_hash=?
-      LIMIT 1
-    `).bind(
-      batch, semester, category,
-      subject, type, fileHash
-    ).first();
-
-    if (duplicate) {
-      return reply({
-        error: "Identical material has already been submitted for this course."
-      }, 409);
-    }
-
     key = "pending/" + crypto.randomUUID() + "." + ext;
 
     const currentSetting = await env.DB.prepare("SELECT value FROM admin_settings WHERE key = 'public_uploads'").first();
@@ -328,14 +308,13 @@ export async function onRequestPost({ request, env }) {
     `).bind(
       batch, semester, category, subject,
       type, details, contributor,
-      file.name.slice(0, 200), key, file.size, fileHash
+      file.name.replace(/[\\/\x00-\x1f\x7f]/g,"_").slice(0,200), key, file.size, fileHash
     ).run();
 
     return reply({
       ok: true,
-      id: result.meta.last_row_id,
-      message: "Submitted for review."
-    }, 201);
+      message: "Submission received for review."
+    }, 202);
 
   } catch (error) {
     if (key) {
@@ -346,8 +325,9 @@ export async function onRequestPost({ request, env }) {
 
     if (duplicateError(error)) {
       return reply({
-        error: "Identical material has already been submitted for this course."
-      }, 409);
+        ok: true,
+        message: "Submission received for review."
+      }, 202);
     }
 
     return reply({

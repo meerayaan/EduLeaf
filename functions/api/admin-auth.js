@@ -1,6 +1,19 @@
 const COOKIE = '__Host-eduleaf_admin';
 const encoder = new TextEncoder();
 
+async function sessionHash(token, secret) {
+  const key = await crypto.subtle.importKey(
+    'raw', encoder.encode(secret),
+    {name:'HMAC', hash:'SHA-256'},
+    false, ['sign']
+  );
+  const bytes = await crypto.subtle.sign(
+    'HMAC', key, encoder.encode(token)
+  );
+  return Array.from(new Uint8Array(bytes),
+    b=>b.toString(16).padStart(2,'0')).join('');
+}
+
 async function hash(value) {
   const bytes = await crypto.subtle.digest(
     'SHA-256', encoder.encode(value)
@@ -50,6 +63,11 @@ export async function onRequest({request, env}) {
 
       const client = await hash(env.ADMIN_SECRET + ':' + ip);
       const window = Math.floor(now / 900) * 900;
+
+      await q(
+        'DELETE FROM admin_login_limits WHERE window_start<?',
+        now-86400
+      ).run();
 
       const limit = await q(
         `INSERT INTO admin_login_limits
@@ -113,7 +131,7 @@ export async function onRequest({request, env}) {
 
       if (previous)
         await q('DELETE FROM admin_sessions WHERE token_hash=?',
-          await hash(previous)).run();
+          await sessionHash(previous,env.ADMIN_SECRET)).run();
 
       await q('DELETE FROM admin_sessions WHERE expires_at<=?',
         now).run();
@@ -122,7 +140,7 @@ export async function onRequest({request, env}) {
         `INSERT INTO admin_sessions
          (token_hash,created_at,expires_at,last_seen)
          VALUES (?,?,?,?)`,
-        await hash(token),now,now+ttl,now
+        await sessionHash(token,env.ADMIN_SECRET),now,now+ttl,now
       ).run();
 
       await q(
@@ -135,12 +153,14 @@ export async function onRequest({request, env}) {
         (data.remember === true ? '; Max-Age='+ttl : ''));
     }
 
-    const token = sessionToken(request);
+    const rawToken = sessionToken(request);
+    const token = /^[a-f0-9]{64}$/.test(rawToken)
+      ? rawToken : '';
 
     if (action === 'logout' && request.method === 'POST') {
       if (token)
         await q('DELETE FROM admin_sessions WHERE token_hash=?',
-          await hash(token)).run();
+          await sessionHash(token,env.ADMIN_SECRET)).run();
 
       return reply({success:true},200,
         COOKIE+'='+cookieBase+'; Max-Age=0');
@@ -149,7 +169,7 @@ export async function onRequest({request, env}) {
     if (action === 'session' && request.method === 'GET') {
       const session = token && await q(
         'SELECT expires_at FROM admin_sessions WHERE token_hash=? AND expires_at>?',
-        await hash(token),now
+        await sessionHash(token,env.ADMIN_SECRET),now
       ).first();
 
       return session

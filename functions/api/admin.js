@@ -17,8 +17,16 @@ export async function onRequest({request:r,env:e}) {
  if (!/^[a-f0-9]{64}$/.test(token))
    return reply({error:'Authentication required'},401);
 
- const digest = await crypto.subtle.digest(
-   'SHA-256', new TextEncoder().encode(token)
+ const encoder = new TextEncoder();
+
+ const sessionKey = await crypto.subtle.importKey(
+   'raw', encoder.encode(e.ADMIN_SECRET),
+   {name:'HMAC',hash:'SHA-256'},
+   false,['sign']
+ );
+
+ const digest = await crypto.subtle.sign(
+   'HMAC',sessionKey,encoder.encode(token)
  );
 
  const tokenHash = Array.from(
@@ -110,7 +118,8 @@ const [rows,count,stats]=await Promise.all([q('SELECT * FROM submissions '+where
      recent:recent.results,
      activity:activity.results,
      uploadsEnabled:
-       settings?.value==='true'&&e.UPLOADS_ENABLED==='true',
+       (await platformSettings(e)).uploads &&
+       !(await platformSettings(e)).maintenance,
      databaseConnected:true
    });
  }
