@@ -1580,3 +1580,27 @@ footer {
   font-size:11px;
 }
 
+
+
+/* Premium dashboard refresh animation */
+@keyframes adminRefreshSpin {
+  from { transform:rotate(0deg); }
+  to { transform:rotate(360deg); }
+}
+
+.premium-refresh.is-refreshing svg {
+  animation:adminRefreshSpin .75s linear infinite;
+  transform-origin:center;
+}
+
+.premium-refresh.is-refreshing {
+  opacity:.85;
+  cursor:wait;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .premium-refresh.is-refreshing svg {
+    animation:none;
+    opacity:.55;
+  }
+}

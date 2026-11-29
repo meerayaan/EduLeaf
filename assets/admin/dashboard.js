@@ -84,7 +84,31 @@ window.addEventListener('pageshow',event=>{
   if(event.persisted) location.reload();
 });
 
-$('refresh').onclick=()=>run(async()=>{await load();await loadSettings()});$('apply').onclick=()=>run(async()=>{page=1;await load()});$('prev').onclick=()=>run(async()=>{if(page>1)page--;await load()});$('next').onclick=()=>run(async()=>{if(page*25<count)page++;await load()});$('upload').onclick=()=>run(()=>editor('upload'));$('activity').onclick=()=>run(async()=>{const d=await(await api('activity')).json();$('message').textContent=d.activity.map(x=>`${x.created_at} · ${x.action} · #${x.submission_id} ${x.details||''}`).join('\n')||'No activity yet'});
+$('refresh').onclick=async()=>{
+  const button=$('refresh');
+
+  if(button.dataset.refreshing==='true')return;
+
+  button.dataset.refreshing='true';
+  button.disabled=true;
+  button.classList.add('is-refreshing');
+  button.setAttribute('aria-busy','true');
+
+  try{
+    await Promise.all([
+      run(async()=>{
+        await load();
+        await loadSettings();
+      }),
+      new Promise(resolve=>setTimeout(resolve,650))
+    ]);
+  }finally{
+    button.classList.remove('is-refreshing');
+    button.removeAttribute('aria-busy');
+    delete button.dataset.refreshing;
+    button.disabled=false;
+  }
+};$('apply').onclick=()=>run(async()=>{page=1;await load()});$('prev').onclick=()=>run(async()=>{if(page>1)page--;await load()});$('next').onclick=()=>run(async()=>{if(page*25<count)page++;await load()});$('upload').onclick=()=>run(()=>editor('upload'));$('activity').onclick=()=>run(async()=>{const d=await(await api('activity')).json();$('message').textContent=d.activity.map(x=>`${x.created_at} · ${x.action} · #${x.submission_id} ${x.details||''}`).join('\n')||'No activity yet'});
 
 const selected=new Set();let visible=[],uploadSetting=null;
 function syncSelection(){ $('selectedCount').textContent=selected.size+' selected';$('bulkRun').disabled=!selected.size;for(const c of $('items').querySelectorAll('[data-selection]'))c.checked=selected.has(Number(c.dataset.selection)); }
