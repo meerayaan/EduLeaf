@@ -1,0 +1,57 @@
+name: Community preview migration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: community-preview-migration
+  cancel-in-progress: false
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_WRITE_TOKEN }}
+      CF_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Apply reviewed schema to test database only
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/d1/database/1bbcfb05-22f0-4448-8838-606c72b3007f"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CF_TOKEN" "$base" | jq -e '.success and .result.name == "eduleaf-admin-v3-test"' >/dev/null
+          cat > /tmp/community.sql <<'SQL'
+          CREATE TABLE IF NOT EXISTS community_requests (
+           id TEXT PRIMARY KEY,
+           owner_hash TEXT NOT NULL,
+           student_id TEXT REFERENCES students(id) ON DELETE SET NULL,
+           kind TEXT NOT NULL CHECK(kind IN ('request','issue')),
+           batch TEXT NOT NULL DEFAULT '',
+           semester TEXT NOT NULL DEFAULT '',
+           category TEXT NOT NULL DEFAULT '',
+           subject TEXT NOT NULL DEFAULT '',
+           material_type TEXT NOT NULL DEFAULT '',
+           details TEXT NOT NULL DEFAULT '',
+           status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','fulfilled','closed')),
+           created_at INTEGER NOT NULL,
+           updated_at INTEGER NOT NULL
+          );
+          CREATE INDEX IF NOT EXISTS idx_community_owner ON community_requests(owner_hash,created_at);
+          CREATE INDEX IF NOT EXISTS idx_community_status ON community_requests(status,created_at);
+          CREATE UNIQUE INDEX IF NOT EXISTS idx_community_duplicate ON community_requests(owner_hash,batch,semester,category,subject,material_type) WHERE kind='request' AND status='pending';
+          CREATE TABLE IF NOT EXISTS community_limits (
+           client_hash TEXT NOT NULL,
+           window_start INTEGER NOT NULL,
+           attempts INTEGER NOT NULL,
+           PRIMARY KEY(client_hash,window_start)
+          );
+          SQL
+          query() {
+            jq -n --arg sql "$1" '{sql:$sql}' | curl -fsS --max-time 60 -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' --data-binary @- "$base/query" | jq -e 'select(.success == true and (.result | all(.success == true)))'
+          }
+          query "$(cat /tmp/community.sql)" >/dev/null
+          query "SELECT COUNT(*) AS n FROM sqlite_master WHERE name IN ('community_requests','community_limits','idx_community_owner','idx_community_status','idx_community_duplicate')" | jq -e '.result[0].results[0].n == 5' >/dev/null
+          query "SELECT COUNT(*) AS n FROM community_requests" >/dev/null
+          echo 'Preview community schema verified. Production not targeted.'
