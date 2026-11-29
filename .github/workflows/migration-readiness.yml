@@ -1,0 +1,34 @@
+name: Migration readiness and recovery check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/production-backup.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+      BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+  readiness:
+    needs: backup
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_WRITE_TOKEN }}
+      CF_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check database identities and migration readiness without production writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/d1/database"
+          check() {
+            curl -fsS --max-time 30 -H "Authorization: Bearer $CF_TOKEN" "$base/$1" | jq -e --arg name "$2" '.success == true and .result.name == $name' >/dev/null
+            curl -fsS --max-time 30 -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' --data '{"sql":"SELECT COUNT(*) AS n FROM sqlite_master"}' "$base/$1/query" | jq -e '.success == true and .result[0].success == true' >/dev/null
+          }
+          check 1bbcfb05-22f0-4448-8838-606c72b3007f eduleaf-admin-v3-test
+          check ec60e276-8545-42dc-9984-604cdd8319b2 eduleaf-db
+          echo 'Backup and approval gate passed; both databases reachable. No migration applied.'
