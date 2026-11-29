@@ -1,6 +1,8 @@
 name: Encrypted production backup
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 22 * * *'
 permissions:
   contents: read
 concurrency:
