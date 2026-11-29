@@ -1,0 +1,103 @@
+name: Encrypted production backup
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      BACKUP_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+      BACKUP_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+    steps:
+      - name: Create and verify encrypted logical backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          mkdir -p snapshot/materials
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, pathlib, hashlib, re
+          base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CF_ACCOUNT']
+          db='ec60e276-8545-42dc-9984-604cdd8319b2'
+          kv='965008a1ee154d4d9490e492a91ff6b4'
+          def request(path, payload=None, raw=False):
+              headers={'Authorization':'Bearer '+os.environ['CF_TOKEN']}
+              if payload is not None: headers['Content-Type']='application/json'
+              req=urllib.request.Request(base+path, data=json.dumps(payload).encode() if payload is not None else None, headers=headers)
+              with urllib.request.urlopen(req,timeout=60) as r:
+                  data=r.read(25*1024*1024+1)
+              if len(data)>25*1024*1024: raise RuntimeError('Response size limit')
+              if raw: return data
+              result=json.loads(data)
+              if not result.get('success'): raise RuntimeError('Cloudflare request failed')
+              return result['result']
+          def query(sql):
+              result=request('/d1/database/'+db+'/query',{'sql':sql})
+              if len(result)!=1 or not result[0].get('success'): raise RuntimeError('SQL query failed')
+              return result[0]['results']
+          def save(name,data):
+              pathlib.Path('snapshot',name).write_text(json.dumps(data,ensure_ascii=False))
+          schema=query("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type,name")
+          save('schema.json',schema)
+          for item in schema:
+              if item['type']!='table': continue
+              name=item['name']
+              if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',name): raise RuntimeError('Unsupported table name')
+              if name in ('admin_sessions','student_sessions','student_challenges','admin_login_limits','student_login_limits','upload_rate_limits','upload_daily_limits','visitor_rate_limits'): continue
+              count=query('SELECT COUNT(*) AS n FROM "'+name+'"')[0]['n']
+              if count>100000: raise RuntimeError('Table size limit')
+              rows=[]
+              for offset in range(0,count,100):
+                  rows.extend(query('SELECT * FROM "'+name+'" ORDER BY rowid LIMIT 100 OFFSET '+str(offset)))
+              if len(rows)!=count: raise RuntimeError('Table changed during backup')
+              save(name+'.json',rows)
+          submissions=json.loads(pathlib.Path('snapshot/submissions.json').read_text())
+          total=0
+          for row in submissions:
+              if not row.get('file_key'): raise RuntimeError('Missing material key')
+              data=request('/storage/kv/namespaces/'+kv+'/values/'+urllib.parse.quote(row['file_key'],safe=''),raw=True)
+              if len(data)!=row['file_size']: raise RuntimeError('Material size mismatch')
+              if row.get('file_hash') and hashlib.sha256(data).hexdigest()!=row['file_hash']: raise RuntimeError('Material hash mismatch')
+              total+=len(data)
+              if total>40*1024*1024: raise RuntimeError('Backup size limit')
+              pathlib.Path('snapshot/materials',str(int(row['id']))+'.bin').write_bytes(data)
+          print('Logical snapshot collected; material integrity checked')
+          PY
+          (cd snapshot && find . -type f -print0 | sort -z | xargs -0 sha256sum > ../SHA256SUMS)
+          mv SHA256SUMS snapshot/
+          tar -czf backup.tar.gz snapshot
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 --output backup.gpg backup.tar.gz 3<<<"$BACKUP_KEY"
+          test "$(stat -c%s backup.gpg)" -lt 50000000
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --output recovered.tar.gz --decrypt backup.gpg 3<<<"$BACKUP_KEY"
+          cmp backup.tar.gz recovered.tar.gz
+          mkdir recovered
+          tar -xzf recovered.tar.gz -C recovered
+          (cd recovered/snapshot && sha256sum -c SHA256SUMS >/dev/null)
+          git init -q -b main transfer
+          cd transfer
+          git config user.name 'EduLeaf Backup'
+          git config user.email 'backup@users.noreply.github.com'
+          git remote add origin https://github.com/meerayaan/EduLeaf-Backups.git
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$BACKUP_TOKEN" | base64 -w0)"
+          git fetch -q --depth=1 origin main
+          git reset -q --hard FETCH_HEAD
+          mkdir -p backups
+          name="backups/backup-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.gpg"
+          cp ../backup.gpg "$name"
+          git add -- "$name"
+          git commit -qm 'Store encrypted logical backup'
+          git push -q origin HEAD:main
+          echo 'Encrypted backup stored; local recovery and checksum verification passed'
