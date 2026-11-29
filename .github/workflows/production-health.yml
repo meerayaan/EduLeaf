@@ -1,0 +1,36 @@
+name: Production health and security checks
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public availability and access controls
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error, json
+          base = 'https://eduleaf.pages.dev'
+          def get(path, expected):
+              try:
+                  with urllib.request.urlopen(base+path, timeout=20) as r:
+                      status, body = r.status, r.read()
+              except urllib.error.HTTPError as e:
+                  status, body = e.code, e.read()
+              assert status == expected, (path, status, expected)
+              print(path, status)
+              return body
+          get('/', 200)
+          get('/admin/', 200)
+          json.loads(get('/manifest.webmanifest', 200))
+          json.loads(get('/courses.json', 200))
+          json.loads(get('/api/platform', 200))
+          for action in ['list','download','overview','community','platform']:
+              get('/api/admin?action='+action, 401)
+          PY
