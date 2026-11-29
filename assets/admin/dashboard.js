@@ -382,53 +382,7 @@ for(const id of ['filterSubject','search']){
 
 /* Premium asynchronous confirmation */
 
-function premiumConfirm(message,danger=false){
-  const dialog=$('premiumConfirm');
-  const accept=$('confirmAccept');
-  const cancel=$('confirmCancel');
-  const input=$('confirmDeleteInput');
-
-  if(dialog.open)return Promise.resolve(false);
-
-  $('confirmTitle').textContent=
-    danger?'Permanent deletion':'Confirm action';
-
-  $('confirmText').textContent=message;
-
-  $('confirmSymbol').dataset.danger=String(danger);
-
-  $('confirmDeleteLabel').hidden=!danger;
-
-  input.value='';
-  accept.disabled=danger;
-  accept.className=danger?'danger':'';
-
-  accept.textContent=danger?'Delete permanently':'Confirm';
-
-  input.oninput=()=>{
-    accept.disabled=danger&&input.value!=='DELETE';
-  };
-
-  return new Promise(resolve=>{
-    let approved=false;
-
-    dialog.addEventListener('close',()=>{
-      input.value='';
-      resolve(approved);
-    },{once:true});
-
-    accept.onclick=()=>{
-      if(danger&&input.value!=='DELETE')return;
-      approved=true;
-      dialog.close();
-    };
-
-    cancel.onclick=()=>dialog.close();
-
-    dialog.showModal();
-    cancel.focus();
-  });
-}
+function premiumConfirm(message,danger=false){return window.eduConfirm({title:danger?'Permanent deletion':'Confirm action',message,danger,context:'ADMIN SECURITY'});}
 
 
 /* Real upload progress */
