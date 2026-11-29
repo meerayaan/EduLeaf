@@ -1,0 +1,63 @@
+name: Isolated backup recovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/backup-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BACKUP_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+      BACKUP_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+    steps:
+      - name: Recover stored backup without production writes
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          auth=$(printf 'x-access-token:%s' "$BACKUP_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" clone -q --depth=1 https://github.com/meerayaan/EduLeaf-Backups.git stored
+          file=$(find stored/backups -name 'backup-*.gpg' | sort -V | tail -1)
+          test -n "$file"
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --output recovered.tar.gz --decrypt "$file" 3<<<"$BACKUP_KEY"
+          tar -xzf recovered.tar.gz
+          (cd snapshot && sha256sum -c SHA256SUMS >/dev/null)
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,re,hashlib
+          p=pathlib.Path('snapshot')
+          schema=json.loads((p/'schema.json').read_text())
+          db=sqlite3.connect('recovered.sqlite')
+          def ident(s):
+              assert re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',s)
+              return '"'+s+'"'
+          for obj in schema:
+              if obj['type']=='table':
+                  db.execute(obj['sql'])
+          for obj in schema:
+              if obj['type']!='table': continue
+              name=obj['name']
+              f=p/(name+'.json')
+              if not f.exists(): continue
+              rows=json.loads(f.read_text())
+              for row in rows:
+                  db.execute('INSERT INTO '+ident(name)+' ('+','.join(map(ident,row))+') VALUES ('+','.join('?' for _ in row)+')',list(row.values()))
+              assert db.execute('SELECT COUNT(*) FROM '+ident(name)).fetchone()[0]==len(rows)
+          for kind in ('index','view','trigger'):
+              for obj in schema:
+                  if obj['type']==kind: db.execute(obj['sql'])
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          for row in json.loads((p/'submissions.json').read_text()):
+              data=(p/'materials'/(str(row['id'])+'.bin')).read_bytes()
+              assert len(data)==row['file_size']
+              if row.get('file_hash'): assert hashlib.sha256(data).hexdigest()==row['file_hash']
+          print('Stored backup decrypted; schema, rows, foreign keys and material integrity verified')
+          PY
