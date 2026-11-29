@@ -22,13 +22,7 @@
   status.className='admin-pwa-status';
   status.setAttribute('role','status');
 
-  const update=document.createElement('button');
-  update.type='button';
-  update.className='admin-pwa-button';
-  update.textContent='Update available';
-  update.hidden=true;
-
-  panel.append(install,update,status);
+  panel.append(install,status);
 
   const sidebar=document.getElementById('sidebar');
 
@@ -92,56 +86,14 @@
 
   if(!('serviceWorker' in navigator))return;
 
-  let updating=false;
-
-  navigator.serviceWorker.addEventListener(
-    'controllerchange',()=>{
-      if(updating)location.reload();
-    }
-  );
-
-  update.onclick=()=>{
-    if(!registration?.waiting)return;
-
-    if(!window.confirm(
-      'Reload to update? Unsaved changes will be lost.'
-    ))return;
-
-    updating=true;
-
-    registration.waiting.postMessage('ACTIVATE_UPDATE');
-  };
-
-  function checkWaiting(){
-    update.hidden=!registration?.waiting;
-  }
-
-  navigator.serviceWorker.register(
-    '/admin/sw.js',
-    {
-      scope:'/admin/',
-      updateViaCache:'none'
-    }
-  ).then(reg=>{
+  function activate(){registration?.waiting?.postMessage('ACTIVATE_UPDATE');}
+  function check(){if(navigator.onLine)registration?.update().then(activate).catch(()=>{});}
+  navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(reg=>{
     registration=reg;
-
-    checkWaiting();
-
-    reg.addEventListener('updatefound',()=>{
-      const worker=reg.installing;
-
-      worker?.addEventListener('statechange',()=>{
-        if(worker.state==='installed')
-          checkWaiting();
-      });
-    });
-
-    document.addEventListener('visibilitychange',()=>{
-      if(!document.hidden)
-        reg.update().catch(()=>{});
-    });
-
-  }).catch(()=>{
-    status.textContent='App installation service unavailable.';
-  });
+    reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',activate));
+    activate();check();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+    window.addEventListener('online',check);
+    window.addEventListener('pageshow',check);
+  }).catch(()=>{status.textContent='App installation service unavailable.';});
 })();
