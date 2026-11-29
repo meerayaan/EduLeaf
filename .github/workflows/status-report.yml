@@ -1,0 +1,49 @@
+name: Automation status report
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/status-report.yml']
+  workflow_run:
+    workflows: [Encrypted production backup, Isolated backup recovery, Production health and security checks, Cloudflare infrastructure verification, EduLeaf Cloudflare configuration, EduLeaf code validation]
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: automation-status-report
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish non-sensitive workflow summaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/actions/workflows?per_page=100" --jq '.workflows[] | [.id,.name] | @tsv' > workflows.tsv
+          python3 - <<'PY'
+          import json, subprocess, os, datetime, base64
+          repo=os.environ['REPO']
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path]))
+          report=[]
+          for line in open('workflows.tsv'):
+              wid,name=line.rstrip('\n').split('\t',1)
+              if name=='Automation status report': continue
+              runs=api(f'repos/{repo}/actions/workflows/{wid}/runs?branch=main&status=completed&per_page=1')['workflow_runs']
+              if runs:
+                  r=runs[0]
+                  report.append(dict(workflow=name,run_id=r['id'],conclusion=r['conclusion'],updated_at=r['updated_at'],url=r['html_url'],commit=r['head_sha']))
+          payload=dict(generated_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),runs=report)
+          path=f'repos/{repo}/contents/automation-status.json'
+          args=['gh','api','--method','PUT',path,'-f','message=Update automation status report','-f','branch=main','-f','content='+base64.b64encode(json.dumps(payload,indent=2).encode()).decode()]
+          old=subprocess.run(['gh','api',path+'?ref=main'],capture_output=True,text=True)
+          if old.returncode==0: args+=['-f','sha='+json.loads(old.stdout)['sha']]
+          subprocess.check_call(args,stdout=subprocess.DEVNULL)
+          print('Published workflow status summaries')
+          PY
