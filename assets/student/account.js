@@ -103,7 +103,7 @@ async function sync(manual=false){
   const preferences=snapshot();
   const serialized=JSON.stringify(preferences);
 
-  if(!dirty&&serialized===lastSnapshot){if(manual)feedback('Already up to date');return;}
+  if(!manual&&!dirty&&serialized===lastSnapshot)return;
 
   syncing=true;
   dirty=false;
