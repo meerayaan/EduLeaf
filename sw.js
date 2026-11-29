@@ -1,4 +1,4 @@
-const CACHE='eduleaf-public-v40';
+const CACHE='eduleaf-public-v41';
 const assets=['/','/courses.json','/icon.svg','/icon-192.png','/icon-512.png','/manifest.webmanifest','/assets/student/account.js','/assets/student/account.css'];
 const allowed=new Set([...assets,'/index.html']);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())));
