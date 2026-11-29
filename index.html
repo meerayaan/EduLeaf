@@ -2426,7 +2426,7 @@ if(page==='myrequests'||page==='mycontributions'){
  if(!host.isConnected)return;host.replaceChildren();
  const items=page==='mycontributions'?(result.contributions||[]):result.requests;
  if(!items.length){host.textContent=page==='mycontributions'?'No account-linked contributions yet.':'No requests or issues submitted yet.';return;}
- for(const item of items){const a=document.createElement('article');a.className='card';const h=document.createElement('h3');h.textContent=item.kind==='issue'?'Reported issue':item.subject;const p=document.createElement('p');p.textContent=[item.material_type,item.status].filter(Boolean).join(' · ');const d=document.createElement('p');d.textContent=item.details||'';a.append(h,p,d);host.append(a);}
+ for(const item of items){const a=document.createElement('article');a.className='card';const h=document.createElement('h3');h.textContent=item.kind==='issue'?'Reported issue':item.subject;const p=document.createElement('p');p.textContent=[item.material_type,item.status].filter(Boolean).join(' · ');if(item.kind==='request'&&item.status==='fulfilled'){const notice=document.createElement('p');notice.textContent='Your request has been marked fulfilled by EduLeaf.';notice.setAttribute('role','status');a.append(notice);}const d=document.createElement('p');d.textContent=item.details||'';a.append(h,p,d);host.append(a);}
  }).catch(()=>{host.textContent='Unable to load requests. Please try again.'});
 }
 
