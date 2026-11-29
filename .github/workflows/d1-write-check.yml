@@ -1,0 +1,34 @@
+name: D1 test database write check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_WRITE_TOKEN }}
+      CF_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Verify isolated test database write access
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN"
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/d1/database"
+          db="1bbcfb05-22f0-4448-8838-606c72b3007f"
+          test "$db" != "ec60e276-8545-42dc-9984-604cdd8319b2"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $CF_TOKEN" "$base/$db" | jq -e '.success == true and .result.name == "eduleaf-admin-v3-test"' >/dev/null
+          table="automation_probe_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          query() {
+            jq -n --arg sql "$1" '{sql:$sql}' | curl -fsS --max-time 30 -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' --data-binary @- "$base/$db/query" | jq -e 'select(.success == true and (.result | all(.success == true)))'
+          }
+          query "CREATE TABLE $table (value TEXT NOT NULL)" >/dev/null
+          trap 'query "DROP TABLE IF EXISTS $table" >/dev/null' EXIT
+          query "INSERT INTO $table VALUES ('verified')" >/dev/null
+          query "SELECT value FROM $table" | jq -e '.result[0].results[0].value == "verified"' >/dev/null
+          query "DROP TABLE $table" >/dev/null
+          trap - EXIT
+          echo 'Test database create, insert, read and cleanup: PASS'
