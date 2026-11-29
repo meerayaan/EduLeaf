@@ -1939,7 +1939,9 @@ if(['edu-pref','edu-saved','edu-my-subjects'].includes(k))
   window.eduStudentChanged?.();
 return true}catch{return false}}
 const key=x=>JSON.stringify([x.batch,x.semester,x.category,x.code,x.name,x.link]);let savedKeys=read('edu-saved',[]);if(!Array.isArray(savedKeys))savedKeys=[];let recent=read('edu-recent',[]);if(!Array.isArray(recent))recent=[];
-let timer;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,2200)}
+function toast(t){submissionPopup(t,/unavailable|failed|unable/i.test(t)?'error':'success')}
+window.eduFeedback=submissionPopup;
+try{const feedback=sessionStorage.getItem('edu-action-feedback');if(feedback){sessionStorage.removeItem('edu-action-feedback');window.addEventListener('load',()=>submissionPopup(feedback,'success'),{once:true});}}catch{}
 function subjectURL(x){return '#subject/'+x.batch+'/'+sem(x)+'/'+group(x)+'/'+indices.get(x)}
 function pretty(v){return String(v).toLowerCase().replace(/\b[a-z]/g,m=>m.toUpperCase()).replace(/\b(Dbms|Oops|Ict|Ai|Mdc|Aec|Sec|Vac|Ug|It)\b/g,m=>m.toUpperCase())}
 
