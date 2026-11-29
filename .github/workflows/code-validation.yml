@@ -1,0 +1,63 @@
+name: EduLeaf code validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JavaScript and JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, subprocess, json, tempfile
+          from html.parser import HTMLParser
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.parts = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script':
+                      a = dict(attrs)
+                      self.active = 'src' not in a and a.get('type','') in ('','module','text/javascript','application/javascript')
+                      self.parts = []
+              def handle_data(self, data):
+                  if self.active:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag == 'script' and self.active:
+                      self.scripts.append(''.join(self.parts))
+                      self.active = False
+          files = subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          counts = {'js':0,'json':0,'inline':0}
+          with tempfile.TemporaryDirectory() as tmp:
+              for name in filter(None, files):
+                  p = pathlib.Path(name)
+                  if p.suffix in ('.js','.mjs','.cjs'):
+                      target = pathlib.Path(tmp)/('check.cjs' if p.suffix == '.cjs' else 'check.mjs')
+                      target.write_bytes(p.read_bytes())
+                      print('Checking',name,flush=True)
+                      subprocess.run(['node','--check',str(target)],check=True)
+                      counts['js'] += 1
+                  elif p.suffix in ('.json','.webmanifest'):
+                      json.loads(p.read_text(encoding='utf-8'))
+                      counts['json'] += 1
+                  elif p.suffix == '.html':
+                      parser = Scripts()
+                      parser.feed(p.read_text(encoding='utf-8'))
+                      for script in parser.scripts:
+                          target = pathlib.Path(tmp)/'inline.mjs'
+                          target.write_text(script)
+                          print('Checking inline script:',name,flush=True)
+                          subprocess.run(['node','--check',str(target)],check=True)
+                          counts['inline'] += 1
+          print('Validation passed:',counts)
+          PY
