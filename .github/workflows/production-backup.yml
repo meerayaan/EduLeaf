@@ -1,6 +1,14 @@
 name: Encrypted production backup
 on:
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      BACKUP_ENCRYPTION_KEY:
+        required: true
+      BACKUP_REPO_TOKEN:
+        required: true
   schedule:
     - cron: '0 22 * * *'
 permissions:
