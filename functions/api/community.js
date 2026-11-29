@@ -18,7 +18,7 @@ export async function onRequest({request:r,env:e}){
   if(r.method==='GET'){
    if(!student&&!existing)return reply({requests:[],contributions:[]});
    const rows=await q('SELECT id,kind,batch,semester,category,subject,material_type,details,status,created_at,updated_at FROM community_requests WHERE owner_hash=? ORDER BY created_at DESC LIMIT 100',owner).all();
-   const contributions=student?(await q("SELECT id,subject,material_type,CASE WHEN unpublished=1 THEN 'unpublished' ELSE status END AS status,created_at FROM submissions WHERE student_id=? ORDER BY id DESC LIMIT 100",student.id).all()).results:[];
+   const contributions=student?(await q("SELECT id,subject,material_type,CASE WHEN unpublished=1 THEN 'unpublished' ELSE status END AS status,created_at FROM submissions WHERE student_id=? AND deleting=0 ORDER BY id DESC LIMIT 100",student.id).all()).results:[];
    return reply({requests:rows.results,contributions});
   }
   if(r.method!=='POST')return reply({error:'Method not allowed'},405);
