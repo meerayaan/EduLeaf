@@ -299,3 +299,7 @@ html[data-theme=light] .student-guest {
 .student-signin-shell .student-google{width:100%;min-height:44px}
 .student-secure{display:none}
 .student-identity .student-guest{border:0;background:none}
+
+/* Keep Google's complete pill visible, including its right cap. */
+#studentGoogle > div { flex:0 0 auto; max-width:none; overflow:visible; }
+#studentGoogle iframe { max-width:none !important; flex-shrink:0; border-radius:999px; }
