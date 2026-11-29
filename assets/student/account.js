@@ -197,8 +197,7 @@ async function mountGoogle(){
         }catch(error){
           message(error.message);
           busy=false;
-          const target=document.getElementById('studentGoogle');
-    if(target)target.textContent='Google sign-in coming soon';
+          mountGoogle();
         }
       }
     });
@@ -432,8 +431,7 @@ function render(){
     if(conflict)syncLabel('Cloud changes detected');
 
   }else if(ready){
-    const target=document.getElementById('studentGoogle');
-    if(target)target.textContent='Google sign-in coming soon';
+    mountGoogle();
   }else{
     message('Connecting to account service…');
   }
