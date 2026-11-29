@@ -213,13 +213,13 @@ async function mountGoogle(){
     target.replaceChildren();
 
     google.accounts.id.renderButton(target,{
-      type:'standard',
-      theme:'outline',
+      theme:'filled_black',
       size:'large',
       shape:'rectangular',
       text:'continue_with',
       logo_alignment:'left',
-      width:Math.min(240,Math.floor(target.clientWidth))
+      type:'standard',
+      width:Math.min(200,Math.floor(target.clientWidth))
     });
     target.dataset.mounted='1';
     challengeTimer=setTimeout(()=>{if(target.isConnected&&!busy){delete target.dataset.mounted;mountGoogle();}},240000);
