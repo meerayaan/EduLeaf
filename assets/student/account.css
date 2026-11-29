@@ -303,3 +303,7 @@ html[data-theme=light] .student-guest {
 /* Keep Google's complete pill visible, including its right cap. */
 #studentGoogle > div { flex:0 0 auto; max-width:none; overflow:visible; }
 #studentGoogle iframe { max-width:none !important; flex-shrink:0; border-radius:999px; }
+
+/* Theme-matched guest sign-in pill */
+.student-identity .student-guest{width:180px;max-width:100%;min-height:40px;display:flex;align-items:center;justify-content:center;margin:10px auto 2px;padding:8px 14px;border:1px solid #d5b46b38;border-radius:999px;background:linear-gradient(135deg,#d5b46b20,#d5b46b0b);color:#d5b46b;box-sizing:border-box;}
+html[data-theme=light] .student-identity .student-guest{color:#846324;background:#d5b46b20;}
