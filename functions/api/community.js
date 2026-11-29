@@ -32,6 +32,12 @@ export async function onRequest({request:r,env:e}){
   let f;try{f=await readJSON(r,8192)}catch{return reply({error:'Invalid request'},400)}
   if(!f||typeof f!=='object')return reply({error:'Invalid request'},400);
   const str=(k)=>typeof f[k]==='string'?f[k].trim():'';
+  const captcha=str('cf-turnstile-response');
+  if(!e.TURNSTILE_SECRET_KEY||!captcha||captcha.length>2048)return reply({error:'Security verification required'},403);
+  const verify=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:e.TURNSTILE_SECRET_KEY,response:captcha,remoteip:ip})});
+  if(!verify.ok)return reply({error:'Security verification unavailable'},503);
+  const check=await verify.json();
+  if(!check.success||check.hostname!==u.hostname||check.action!=='community')return reply({error:'Security verification failed'},403);
   const kind=str('kind'),details=str('details');
   if(!['request','issue'].includes(kind)||details.length>1000||(kind==='issue'&&details.length<10))return reply({error:'Invalid details'},400);
   let b='',s='',c='',subject='',type='';
