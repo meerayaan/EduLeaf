@@ -8,7 +8,7 @@ const NONCE='__Host-eduleaf_student_nonce';
 export async function onRequest({request,env}){
   const url=new URL(request.url);
   const action=url.searchParams.get('action');
-  if(['challenge','login'].includes(action))
+  if(['challenge','login'].includes(action)&&!env.STUDENT_TEST_EMAIL?.trim())
     return reply({error:'Student sign-in is coming soon'},503);
 
   const q=(sql,...args)=>env.DB.prepare(sql).bind(...args);
@@ -78,7 +78,7 @@ export async function onRequest({request,env}){
       let student;
       try{
         const body=await readJSON(request);
-        student=await verifyGoogle(body.credential,nonce);
+        student=await verifyGoogle(body.credential,nonce,env.STUDENT_TEST_EMAIL);
         const consumed=await q(
           'DELETE FROM student_challenges WHERE nonce_hash=? AND expires_at>? RETURNING nonce_hash',
           await hash(nonce),now()
