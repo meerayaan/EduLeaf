@@ -111,6 +111,7 @@ export async function onRequest({request,env}){
         q('UPDATE submissions SET student_id=NULL WHERE student_id=?',student.id),
         q('DELETE FROM student_sessions WHERE student_id=?',student.id),
         q('DELETE FROM student_preferences WHERE student_id=?',student.id),
+        q('DELETE FROM community_requests WHERE student_id=?',student.id),
         q('DELETE FROM students WHERE id=?',student.id)
       ]);
 
