@@ -1,7 +1,7 @@
-const CACHE='eduleaf-public-v39';
+const CACHE='eduleaf-public-v40';
 const assets=['/','/courses.json','/icon.svg','/icon-192.png','/icon-512.png','/manifest.webmanifest','/assets/student/account.js','/assets/student/account.css'];
 const allowed=new Set([...assets,'/index.html']);
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets.map(path=>new Request(path,{cache:'reload'}))))));
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('eduleaf-public-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE_UPDATE')self.skipWaiting()});
 self.addEventListener('fetch',e=>{
