@@ -95,17 +95,20 @@ function syncLabel(text){
   if(el)el.textContent=text;
 }
 
-async function sync(){
-  if(!student||!ready||syncing||conflict)return;
+function feedback(text,state='success'){window.eduFeedback?.(text,state);}
+function afterReload(text){try{sessionStorage.setItem('edu-action-feedback',text)}catch{}}
+async function sync(manual=false){
+  if(!student||!ready||syncing||conflict){if(manual)feedback(conflict?'Resolve cloud changes first':syncing?'Sync already in progress':'Sync unavailable',syncing?'processing':'error');return;}
 
   const preferences=snapshot();
   const serialized=JSON.stringify(preferences);
 
-  if(!dirty&&serialized===lastSnapshot)return;
+  if(!dirty&&serialized===lastSnapshot){if(manual)feedback('Already up to date');return;}
 
   syncing=true;
   dirty=false;
   syncLabel('Syncing…');
+  if(manual)feedback('Syncing…','processing');
 
   try{
     const result=await api(
@@ -116,9 +119,11 @@ async function sync(){
     revision=result.revision;
     lastSnapshot=serialized;
     syncLabel('Synced to your account');
+    if(manual)feedback('Synced successfully');
 
   }catch(error){
     dirty=true;
+    if(manual)feedback(error.status===409?'Cloud changes detected':'Sync failed. Try again.','error');
 
     if(error.status===409){
       conflict=true;
@@ -193,9 +198,9 @@ async function mountGoogle(){
             credential:response.credential
           });
 
-          location.reload();
+          afterReload('Signed in successfully');location.reload();
         }catch(error){
-          message(error.message);
+          message(error.message);feedback(error.message,'error');
           busy=false;
           delete target.dataset.mounted;
           mountGoogle();
@@ -299,16 +304,16 @@ async function logout(){
     await sync();
 
     if(dirty||conflict||syncing){
-      message('Resolve pending sync before signing out.');
+      message('Resolve pending sync before signing out.');feedback('Resolve pending sync before signing out.','error');
       return;
     }
 
     await api('student-auth?action=logout',{});
     restoreGuest();
     window.google?.accounts?.id?.disableAutoSelect();
-    location.reload();
+    afterReload('Signed out successfully');location.reload();
   }catch(error){
-    message(error.message);
+    message(error.message);feedback(error.message,'error');
   }finally{
     busy=false;
   }
@@ -332,9 +337,9 @@ async function restoreCloud(){
     revision=result.revision;
     conflict=false;
     dirty=false;
-    location.reload();
+    afterReload('Cloud data restored');location.reload();
   }catch(error){
-    message(error.message);
+    message(error.message);feedback(error.message,'error');
   }finally{
     busy=false;
   }
@@ -358,12 +363,12 @@ async function deleteAccount(){
 
     restoreGuest();
     window.google?.accounts?.id?.disableAutoSelect();
-    location.hash='#home';
+    afterReload('Account deleted successfully');location.hash='#home';
     location.reload();
 
   }catch(error){
     ready=true;
-    message(error.message);
+    message(error.message);feedback(error.message,'error');
   }finally{
     busy=false;
   }
@@ -425,7 +430,7 @@ function render(){
       student.name.trim().split(/\s+/)
         .slice(0,2).map(x=>x[0]).join('').toUpperCase()||'S';
 
-    document.getElementById('studentSyncNow').onclick=sync;
+    document.getElementById('studentSyncNow').onclick=()=>sync(true);
     document.getElementById('studentRestore').onclick=restoreCloud;
     document.getElementById('studentLogout').onclick=logout;
     document.getElementById('studentDelete').onclick=deleteAccount;
