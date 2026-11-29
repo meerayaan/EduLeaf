@@ -31,10 +31,11 @@ export async function onRequest({request:r,env:e}){
   if(limit.attempts>5)return reply({error:'Too many requests. Try again later.'},429);
   await q('DELETE FROM community_limits WHERE window_start<?',window-48).run();
   let f;try{f=await readJSON(r,8192)}catch{return reply({error:'Invalid request'},400)}
-  if(!f||typeof f!=='object')return reply({error:'Invalid request'},400);
+  if(!f||typeof f!=='object'||Array.isArray(f))return reply({error:'Invalid request'},400);
   const str=(k)=>typeof f[k]==='string'?f[k].trim():'';
   const captcha=str('cf-turnstile-response');
-  if(!e.TURNSTILE_SECRET_KEY||!captcha||captcha.length>2048)return reply({error:'Security verification required'},403);
+  if(!e.TURNSTILE_SECRET_KEY)return reply({error:'Security verification unavailable'},503);
+  if(!captcha||captcha.length>2048)return reply({error:'Security verification required'},403);
   const verify=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:e.TURNSTILE_SECRET_KEY,response:captcha,remoteip:ip})});
   if(!verify.ok)return reply({error:'Security verification unavailable'},503);
   const check=await verify.json();
