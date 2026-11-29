@@ -294,3 +294,8 @@ html[data-theme=light] .student-guest {
 .student-signin-shell{max-width:280px;margin:14px auto 8px;padding:10px 12px;border:1px solid #d5b46b88;border-radius:10px;background:transparent;box-sizing:border-box}
 .student-signin-shell .student-google{width:100%;min-width:0;min-height:44px;overflow:visible}
 .student-signin-shell .student-google iframe{max-width:100%}
+
+.student-signin-shell{max-width:100%;padding:10px 0;border:0;background:none}
+.student-signin-shell .student-google{width:100%;min-height:44px}
+.student-secure{display:none}
+.student-identity .student-guest{border:0;background:none}
