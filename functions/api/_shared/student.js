@@ -77,7 +77,7 @@ function decode(value){
   );
 }
 
-export async function verifyGoogle(token,nonce){
+export async function verifyGoogle(token,nonce,allowedEmail){
   if(typeof token!=='string'||token.length>12000)
     throw new Error('Invalid credential');
 
@@ -128,6 +128,8 @@ export async function verifyGoogle(token,nonce){
     typeof claims.sub!=='string'||
     !claims.sub||claims.sub.length>255
   )throw new Error('Invalid Google identity');
+
+  if(!allowedEmail||typeof claims.email!=='string'||claims.email.toLowerCase()!==allowedEmail.trim().toLowerCase())throw new Error('Account not enabled for testing');
 
   return {
     id:claims.sub,
