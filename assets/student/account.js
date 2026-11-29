@@ -216,7 +216,7 @@ async function mountGoogle(){
       theme:'filled_black',
       size:'large',
       shape:'pill',
-      text:'signin_with',
+      text:'signin',
       logo_alignment:'left',
       type:'standard',
       width:Math.min(199,Math.floor(target.clientWidth))
