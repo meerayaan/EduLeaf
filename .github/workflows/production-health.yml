@@ -33,4 +33,16 @@ jobs:
           json.loads(get('/api/platform', 200))
           for action in ['list','download','overview','community','platform']:
               get('/api/admin?action='+action, 401)
+          json.loads(get('/api/student-auth?action=session', 200))
+          for action in ['preferences','submissions']:
+              get('/api/student?action='+action, 401)
+          for action in ['challenge','login','logout']:
+              req = urllib.request.Request(base+'/api/student-auth?action='+action, data=b'{}', headers={'User-Agent':'curl/8.0','Origin':'https://example.invalid','Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      status = response.status
+              except urllib.error.HTTPError as e:
+                  status = e.code
+              assert status == 403, (action,status)
+              print('Cross-origin student auth rejected:', action)
           PY
