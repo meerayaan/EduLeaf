@@ -289,3 +289,8 @@ html[data-theme=light] .student-guest {
 .student-signin-shell .student-google{min-height:44px;padding:0;align-items:center;font-size:12px;color:#b99a56}
 .student-secure{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:#b99a56;margin-top:9px}
 .student-secure svg{width:14px;height:14px}
+
+/* Minimal outline authentication frame; Google controls its own button. */
+.student-signin-shell{max-width:280px;margin:14px auto 8px;padding:10px 12px;border:1px solid #d5b46b88;border-radius:10px;background:transparent;box-sizing:border-box}
+.student-signin-shell .student-google{width:100%;min-width:0;min-height:44px;overflow:visible}
+.student-signin-shell .student-google iframe{max-width:100%}
