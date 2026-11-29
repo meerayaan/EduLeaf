@@ -19,7 +19,7 @@ jobs:
           base = 'https://eduleaf.pages.dev'
           def get(path, expected):
               try:
-                  with urllib.request.urlopen(base+path, timeout=20) as r:
+                  with urllib.request.urlopen(urllib.request.Request(base+path, headers={'User-Agent':'curl/8.0','Accept':'*/*'}), timeout=20) as r:
                       status, body = r.status, r.read()
               except urllib.error.HTTPError as e:
                   status, body = e.code, e.read()
