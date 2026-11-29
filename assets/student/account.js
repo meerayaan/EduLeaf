@@ -214,13 +214,12 @@ async function mountGoogle(){
 
     google.accounts.id.renderButton(target,{
       type:'standard',
-      theme:document.documentElement.dataset.theme==='dark'
-        ?'filled_black':'outline',
+      theme:'outline',
       size:'large',
-      shape:'pill',
+      shape:'rectangular',
       text:'continue_with',
       logo_alignment:'left',
-      width:Math.min(320,Math.floor(target.clientWidth))
+      width:Math.min(240,Math.floor(target.clientWidth))
     });
     target.dataset.mounted='1';
     challengeTimer=setTimeout(()=>{if(target.isConnected&&!busy){delete target.dataset.mounted;mountGoogle();}},240000);
