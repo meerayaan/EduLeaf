@@ -18,7 +18,7 @@
  const meta=document.createElement('p');meta.textContent=[item.batch,item.semester?'Semester '+item.semester:'',item.category,item.material_type,item.status].filter(Boolean).join(' · ');
  const detail=document.createElement('p');detail.textContent=item.details;card.append(h,meta,detail);
  if(item.status==='pending')for(const state of (item.kind==='issue'?['closed']:['fulfilled','closed'])){
- const b=document.createElement('button');b.className='secondary';b.textContent=state==='fulfilled'?'Mark fulfilled':'Close';b.onclick=async()=>{if(!confirm('Mark this item '+state+'?'))return;b.disabled=true;try{const form=new FormData();form.set('id',item.id);form.set('status',state);const r=await fetch('/api/admin?action=community',{method:'POST',body:form});const result=await r.json();if(!r.ok)throw Error(result.error);await load()}catch(e){status.textContent=e.message||'Update failed';b.disabled=false}};card.append(b);}
+ const b=document.createElement('button');b.className='secondary';b.textContent=state==='fulfilled'?'Mark fulfilled':'Close';b.onclick=async()=>{if(!await window.eduConfirm({title:'Update community request',message:'Mark this item '+state+'?',context:'ADMIN WORKSPACE'}))return;b.disabled=true;try{const form=new FormData();form.set('id',item.id);form.set('status',state);const r=await fetch('/api/admin?action=community',{method:'POST',body:form});const result=await r.json();if(!r.ok)throw Error(result.error);await load()}catch(e){status.textContent=e.message||'Update failed';b.disabled=false}};card.append(b);}
  host.append(card);}
  status.textContent=data.count?data.count+' matching items':'No community items yet.';
  prev.disabled=page<=1;next.disabled=page*25>=data.count;
