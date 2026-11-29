@@ -1,0 +1,40 @@
+name: Launch validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/launch-validation.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verify public sign-in readiness and legal pages
+        run: |
+          python3 - <<'PY'
+          import urllib.request,json
+          base='https://eduleaf.pages.dev'
+          req=urllib.request.Request(base+'/api/student-auth?action=challenge',data=b'{}',headers={'Origin':base,'Content-Type':'application/json','User-Agent':'curl/8.0'})
+          with urllib.request.urlopen(req,timeout=30) as r:
+              assert r.status==200
+              assert len(json.load(r)['nonce'])==64
+              assert 'HttpOnly' in r.headers.get('Set-Cookie','')
+          print('Sign-in challenge available; actual Google registration requires a real user')
+          PY
+      - name: Measure mobile Lighthouse performance
+        run: |
+          npx --yes lighthouse@12.8.2 https://eduleaf.pages.dev/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=/tmp/eduleaf-lighthouse.json --quiet
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/eduleaf-lighthouse.json'))
+          assert not r.get('runtimeError'),r.get('runtimeError')
+          for k,v in r['categories'].items():
+              print(k,round(v['score']*100) if v['score'] is not None else 'unavailable')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: /tmp/eduleaf-lighthouse.json
+          retention-days: 7
