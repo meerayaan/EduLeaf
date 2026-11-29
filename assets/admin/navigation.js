@@ -12,6 +12,7 @@
     library:['Material library','Manage your study materials.'],
     upload:['Upload material','Add resources to your platform.'],
     notifications:['Notifications','Manage platform announcements.'],
+    community:['Community management','Review material requests and reported issues.'],
     activity:['Activity logs','Review administrative actions.'],
     settings:['Website controls','Configure platform functionality.']
   };
@@ -90,6 +91,7 @@
     library:'<rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="18" rx="1"/><path d="m17 4 4 16"/>',
     upload:'<path d="M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5"/>',
     notifications:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+    community:'<path d="M4 4h16v12H9l-5 4z"/>',
     activity:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     settings:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>'
   };

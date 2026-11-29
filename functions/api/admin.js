@@ -125,6 +125,28 @@ const [rows,count,stats]=await Promise.all([q('SELECT * FROM submissions '+where
  }
  if(r.method==='GET'&&a==='activity')return reply({ok:true,activity:(await q('SELECT * FROM admin_activity ORDER BY id DESC LIMIT 100').all()).results});
  if(r.method==='POST'&&r.headers.get('Origin')!==u.origin)fail('Invalid origin',403);
+ if(a==='community'&&r.method==='GET'){
+ const status=u.searchParams.get('status')||'';
+ if(!['','pending','fulfilled','closed'].includes(status))fail('Invalid status');
+ const page=Number(u.searchParams.get('page')||1);
+ if(!Number.isSafeInteger(page)||page<1||page>10000)fail('Invalid page');
+ const [rows,stats,count]=await Promise.all([
+ q("SELECT id,kind,batch,semester,category,subject,material_type,details,status,created_at,updated_at FROM community_requests WHERE (?='' OR status=?) ORDER BY created_at DESC,id DESC LIMIT 25 OFFSET ?",status,status,(page-1)*25).all(),
+ q("SELECT COUNT(*) total,COUNT(CASE WHEN status='pending' THEN 1 END) pending,COUNT(CASE WHEN status='fulfilled' THEN 1 END) fulfilled,COUNT(CASE WHEN kind='issue' THEN 1 END) issues FROM community_requests").first(),
+ q("SELECT COUNT(*) n FROM community_requests WHERE (?='' OR status=?)",status,status).first()
+ ]);
+ return reply({ok:true,requests:rows.results,stats,count:count.n});
+ }
+ if(a==='community'&&r.method==='POST'){
+ const f=await form(),rid=String(f.get('id')||''),status=String(f.get('status')||'');
+ if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(rid)||!['fulfilled','closed'].includes(status))fail('Invalid request');
+ const result=await e.DB.batch([
+ q("UPDATE community_requests SET status=?,updated_at=? WHERE id=? AND status='pending' AND (?='closed' OR kind='request')",status,now,rid,status),
+ q("INSERT INTO admin_activity(action,details) SELECT ?,? WHERE changes()>0",'community_'+status,rid)
+ ]);
+ if(!result[0].meta.changes)fail('Pending request not found',404);
+ return reply({ok:true});
+ }
  if(a==='notifications'&&r.method==='GET')return reply({notifications:(await q('SELECT * FROM notifications ORDER BY id DESC LIMIT 100').all()).results});
  if(a==='notifications'&&r.method==='POST'){const f=await form(),op=String(f.get('op')||''),nid=Number(f.get('id'));if(op==='delete'){if(!Number.isSafeInteger(nid)||nid<1)fail('Invalid ID');await q('DELETE FROM notifications WHERE id=?',nid).run();return reply({ok:true})}const kind=String(f.get('kind')||''),title=String(f.get('title')||'').trim(),body=String(f.get('body')||'').trim(),days=Number(f.get('days'));const duration={syllabus:15,feature:30,announcement:30,maintenance:days}[kind];if(!['syllabus','feature','announcement','maintenance'].includes(kind)||!Number.isInteger(duration)||duration<1||duration>365||!title||title.length>120||!body||body.length>1000)fail('Invalid notification');if(op==='edit'){if(!Number.isSafeInteger(nid)||nid<1)fail('Invalid ID');const result=await q("UPDATE notifications SET kind=?,title=?,body=?,expires_at=datetime('now',?) WHERE id=? AND submission_id IS NULL",kind,title,body,'+'+duration+' days',nid).run();if(!result.meta.changes)fail('Manual notification not found',404)}else if(op==='publish'){await q("INSERT INTO notifications(kind,title,body,expires_at) VALUES(?,?,?,datetime('now',?))",kind,title,body,'+'+duration+' days').run()}else fail('Invalid action');return reply({ok:true})}
 
