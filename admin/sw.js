@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE='eduleaf-admin-v2';
+const CACHE='eduleaf-admin-v3';
 
 const OFFLINE='/admin/offline.html';
 
@@ -8,7 +8,7 @@ self.addEventListener('install',event=>{
   event.waitUntil(
     caches.open(CACHE).then(cache=>
       cache.add(new Request(OFFLINE,{cache:'reload'}))
-    )
+    ).then(()=>self.skipWaiting())
   );
 });
 
