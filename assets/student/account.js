@@ -152,8 +152,10 @@ function loadGoogle(){
       const script=document.createElement('script');
       script.src='https://accounts.google.com/gsi/client';
       script.async=true;
-      script.onload=resolve;
+      script.onload=()=>{clearTimeout(timeout);resolve();};
+      const timeout=setTimeout(()=>{googleLoader=null;script.remove();reject(new Error('Google sign-in timed out. Please retry.'));},15000);
       script.onerror=()=>{
+        clearTimeout(timeout);
         googleLoader=null;
         script.remove();
         reject(new Error('Google sign-in unavailable'));
@@ -167,14 +169,11 @@ function loadGoogle(){
 
 async function mountGoogle(){
   const target=document.getElementById('studentGoogle');
-  if(!target)return;
-
+  if(!target||target.dataset.loading==='1'||target.dataset.mounted==='1')return;
+  target.dataset.loading='1';
+  target.textContent='Preparing Google sign-in…';
   try{
-    await loadGoogle();
-
-    const challenge=await api(
-      'student-auth?action=challenge',{}
-    );
+    const [,challenge]=await Promise.all([loadGoogle(),api('student-auth?action=challenge',{})]);
 
     if(!target.isConnected)return;
 
@@ -182,6 +181,7 @@ async function mountGoogle(){
       client_id:CLIENT_ID,
       nonce:challenge.nonce,
       ux_mode:'popup',
+      use_fedcm_for_button:true,
       auto_select:false,
       callback:async response=>{
         if(busy)return;
@@ -197,6 +197,7 @@ async function mountGoogle(){
         }catch(error){
           message(error.message);
           busy=false;
+          delete target.dataset.mounted;
           mountGoogle();
         }
       }
@@ -214,10 +215,11 @@ async function mountGoogle(){
       logo_alignment:'left',
       width:Math.min(220,target.clientWidth)
     });
-
+    target.dataset.mounted='1';
   }catch(error){
     message(error.message);
-  }
+    const retry=document.createElement('button');retry.type='button';retry.className='student-guest';retry.textContent='Retry Google sign-in';retry.onclick=mountGoogle;target.replaceChildren(retry);
+  }finally{delete target.dataset.loading;}
 }
 
 const icons={shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M9 12l2 2 4-4',
@@ -384,7 +386,7 @@ function render(){
       '</div>'+
       (student
         ?'<p class="student-caption" id="studentSync">Cloud account connected</p>'
-        :'<div class="student-google" id="studentGoogle"></div>'+
+        :'<div class="student-google" id="studentGoogle" aria-live="polite">Preparing Google sign-in…</div>'+
           '<p class="student-caption">Optional account · Free academic access</p>'+
           '<a class="student-guest" href="#home">Continue as guest</a>')+
     '</div>'+
