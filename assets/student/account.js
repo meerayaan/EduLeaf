@@ -21,6 +21,7 @@ let dirty=false;
 let conflict=false;
 let timer;
 let googleLoader;
+let challengeTimer;
 let lastSnapshot='';
 let busy=false;
 
@@ -176,7 +177,8 @@ async function mountGoogle(){
   const target=document.getElementById('studentGoogle');
   if(!target||target.dataset.loading==='1'||target.dataset.mounted==='1')return;
   target.dataset.loading='1';
-  target.textContent='Preparing Google sign-in…';
+  clearTimeout(challengeTimer);
+  target.textContent='Preparing secure sign-in…';
   try{
     const [,challenge]=await Promise.all([loadGoogle(),api('student-auth?action=challenge',{})]);
 
@@ -214,13 +216,14 @@ async function mountGoogle(){
       type:'standard',
       theme:document.documentElement.dataset.theme==='dark'
         ?'filled_black':'outline',
-      size:'medium',
-      shape:'rectangular',
-      text:'signin_with',
+      size:'large',
+      shape:'pill',
+      text:'continue_with',
       logo_alignment:'left',
-      width:Math.min(220,target.clientWidth)
+      width:Math.min(320,Math.floor(target.clientWidth))
     });
     target.dataset.mounted='1';
+    challengeTimer=setTimeout(()=>{if(target.isConnected&&!busy){delete target.dataset.mounted;mountGoogle();}},240000);
   }catch(error){
     message(error.message);
     const retry=document.createElement('button');retry.type='button';retry.className='student-guest';retry.textContent='Retry Google sign-in';retry.onclick=mountGoogle;target.replaceChildren(retry);
@@ -376,6 +379,7 @@ async function deleteAccount(){
 function render(){
   const root=document.getElementById('studentAccount');
   if(!root)return;
+  if(!student&&root.querySelector('#studentGoogle[data-mounted="1"]')&&location.hash==='#account')return;
 
   root.innerHTML=
     '<div class="student-identity">'+
@@ -390,7 +394,7 @@ function render(){
       '</div>'+
       (student
         ?'<p class="student-caption" id="studentSync">Cloud account connected</p>'
-        :'<div class="student-google" id="studentGoogle" aria-live="polite">Preparing Google sign-in…</div>'+
+        :'<div class="student-signin-shell"><div class="student-google" id="studentGoogle" aria-live="polite">Preparing secure sign-in…</div><div class="student-secure">'+icon('shield')+' Secure Google sign-in</div></div>'+
           '<p class="student-caption">Optional account · Free academic access</p>'+
           '<a class="student-guest" href="#home">Continue as guest</a>')+
     '</div>'+
@@ -513,6 +517,7 @@ async function initialize(){
     }
 
     ready=true;
+    if(!student)loadGoogle().catch(()=>{});
     render();
 
   }catch{
