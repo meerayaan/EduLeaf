@@ -215,11 +215,11 @@ async function mountGoogle(){
     google.accounts.id.renderButton(target,{
       theme:'filled_black',
       size:'large',
-      shape:'rectangular',
-      text:'continue_with',
+      shape:'pill',
+      text:'signin_with',
       logo_alignment:'left',
       type:'standard',
-      width:Math.min(200,Math.floor(target.clientWidth))
+      width:Math.min(199,Math.floor(target.clientWidth))
     });
     target.dataset.mounted='1';
     challengeTimer=setTimeout(()=>{if(target.isConnected&&!busy){delete target.dataset.mounted;mountGoogle();}},240000);
