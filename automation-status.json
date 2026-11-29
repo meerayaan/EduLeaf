@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-11-29T16:51:42.661743+00:00",
+  "runs": [
+    {
+      "workflow": "Isolated backup recovery",
+      "run_id": 46286126128,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T16:49:20Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46286126128",
+      "commit": "b0174a0a1f4fdf2a27af0736c9049a7c819c5ec0"
+    },
+    {
+      "workflow": "Encrypted backup transport test",
+      "run_id": 46263598594,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T12:41:42Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46263598594",
+      "commit": "d1bfcdbd97f2a6dcda1cda40b2d30ece21486c01"
+    },
+    {
+      "workflow": "EduLeaf Cloudflare configuration",
+      "run_id": 46285004939,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T16:36:58Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46285004939",
+      "commit": "f641fda284949ac4094d566dfa11acb670a3028a"
+    },
+    {
+      "workflow": "Cloudflare read-only connection check",
+      "run_id": 46258997294,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T11:47:54Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46258997294",
+      "commit": "31d93fa46ddcc5b104216e74832f2c8ccb1c5d14"
+    },
+    {
+      "workflow": "EduLeaf code validation",
+      "run_id": 46286126101,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T16:49:21Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46286126101",
+      "commit": "b0174a0a1f4fdf2a27af0736c9049a7c819c5ec0"
+    },
+    {
+      "workflow": "Community preview migration",
+      "run_id": 46267746409,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T13:30:16Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46267746409",
+      "commit": "8edf0a569ca12530b6ff3cee57b21027c8bf88ef"
+    },
+    {
+      "workflow": "Community production migration",
+      "run_id": 46273851731,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T14:38:02Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46273851731",
+      "commit": "73ff37b8fb560fcf5def8cfa3e5a37f35da73865"
+    },
+    {
+      "workflow": "D1 test database write check",
+      "run_id": 46265606201,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T13:08:34Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46265606201",
+      "commit": "6e4831d3ea859ded3c86da1423633c20fad7f658"
+    },
+    {
+      "workflow": "Cloudflare infrastructure verification",
+      "run_id": 46285250506,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T16:39:44Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46285250506",
+      "commit": "6bcd9e539a927d20522b1d8ebf04e3d15a45ab78"
+    },
+    {
+      "workflow": "Migration ledger test",
+      "run_id": 46266611910,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T13:17:22Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46266611910",
+      "commit": "aeb96aaa063e2c8cde95b05ce3fa8a739da40b5f"
+    },
+    {
+      "workflow": "Migration readiness and recovery check",
+      "run_id": 46266139040,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T13:12:09Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46266139040",
+      "commit": "f084f0c552e5aac488bb4859ceb7cef3437660bc"
+    },
+    {
+      "workflow": "Encrypted production backup",
+      "run_id": 46263803201,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T12:44:17Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46263803201",
+      "commit": "d0705749f000d896216dbf7e8b26f019290a9a9b"
+    },
+    {
+      "workflow": "Production health and security checks",
+      "run_id": 46286126040,
+      "conclusion": "success",
+      "updated_at": "2026-11-29T16:49:19Z",
+      "url": "https://github.com/meerayaan/EduLeaf/actions/runs/46286126040",
+      "commit": "b0174a0a1f4fdf2a27af0736c9049a7c819c5ec0"
+    }
+  ]
+}
