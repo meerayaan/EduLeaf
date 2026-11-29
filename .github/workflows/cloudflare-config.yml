@@ -1,0 +1,36 @@
+name: EduLeaf Cloudflare configuration
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cloudflare-config.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eduleaf-cloudflare-config
+  cancel-in-progress: false
+jobs:
+  configure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_AUTOMATION_TOKEN }}
+      CF_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Set public student registration and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN"
+          test -n "$CF_ACCOUNT"
+          url="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/eduleaf"
+          api() { curl --silent --show-error --fail-with-body -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' "$@"; }
+          api "$url" | jq -e '.success and .result.name == "eduleaf" and .result.production_branch == "main"' >/dev/null
+          payload='{"deployment_configs":{"production":{"env_vars":{"STUDENT_SIGNIN_MODE":{"type":"plain_text","value":"public"}}}}}'
+          api -X PATCH --data "$payload" "$url" | jq -e '.success == true' >/dev/null
+          api "$url" | jq -e '.result.deployment_configs.production.env_vars.STUDENT_SIGNIN_MODE.value == "public"' >/dev/null
+          id=$(api "$url/deployments" | jq -er '[.result[] | select(.environment=="production" and .latest_stage.status=="success")][0].id')
+          api -X POST "$url/deployments/$id/retry" | jq -e '.success == true' >/dev/null
+          echo 'Public registration configuration saved; production redeployment requested.'
