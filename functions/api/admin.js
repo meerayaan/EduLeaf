@@ -141,7 +141,7 @@ const [rows,count,stats]=await Promise.all([q('SELECT * FROM submissions '+where
  const f=await form(),rid=String(f.get('id')||''),status=String(f.get('status')||'');
  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(rid)||!['fulfilled','closed'].includes(status))fail('Invalid request');
  const result=await e.DB.batch([
- q("UPDATE community_requests SET status=?,updated_at=? WHERE id=? AND status='pending'",status,now,rid),
+ q("UPDATE community_requests SET status=?,updated_at=? WHERE id=? AND status='pending' AND (?='closed' OR kind='request')",status,now,rid,status),
  q("INSERT INTO admin_activity(action,details) SELECT ?,? WHERE changes()>0",'community_'+status,rid)
  ]);
  if(!result[0].meta.changes)fail('Pending request not found',404);
