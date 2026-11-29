@@ -298,6 +298,7 @@ async function submissions(){
 
 async function logout(){
   if(busy)return;
+  if(!await window.eduConfirm({title:'Sign out',message:'Sign out of your student account on this device?',accept:'Sign out'}))return;
   busy=true;
 
   try{
@@ -322,7 +323,7 @@ async function logout(){
 async function restoreCloud(){
   if(syncing||busy)return;
 
-  if(!confirm('Replace this device’s academic selections with your cloud data?'))
+  if(!await window.eduConfirm({title:'Restore cloud data',message:'Replace this device’s academic selections with your cloud data?',accept:'Restore data'}))
     return;
 
   busy=true;
@@ -348,9 +349,7 @@ async function restoreCloud(){
 async function deleteAccount(){
   if(busy||syncing)return;
 
-  if(prompt(
-    'Your account and cloud preferences will be deleted. Published contributions may remain. Type DELETE to confirm.'
-  )!=='DELETE')return;
+  if(!await window.eduConfirm({title:'Delete account',message:'Your account and cloud preferences will be permanently deleted. Published contributions may remain.',danger:true,accept:'Delete account'}))return;
 
   busy=true;
 
