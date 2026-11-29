@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE='eduleaf-admin-v1';
+const CACHE='eduleaf-admin-v2';
 
 const OFFLINE='/admin/offline.html';
 
