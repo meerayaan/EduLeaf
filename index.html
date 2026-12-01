@@ -1960,6 +1960,14 @@ main.enter{animation:eduPageEnter .32s cubic-bezier(.2,.75,.25,1) both}
 .edu-skeleton:before,.edu-skeleton:after{content:"";display:block;height:9px;border-radius:5px;margin:5px 0 9px;background:linear-gradient(100deg,#d5b46b0a 20%,#d5b46b30 45%,#d5b46b0a 70%);background-size:240% 100%;animation:eduSkeletonShimmer 1.5s linear infinite}
 .edu-skeleton:before{width:75%}.edu-skeleton:after{width:45%}
 @media(prefers-reduced-motion:reduce){main.enter,#bell.edu-bell-new svg,.edu-skeleton:before,.edu-skeleton:after{animation:none!important}}
+</style><style>
+.advanced-search-filters[hidden]{display:none!important}.advanced-search-panel>select{margin-bottom:10px}.advanced-search-panel>#resetSearch{margin-top:10px}
+html[data-theme=dark] .student-global-search,.student-global-search{position:relative;overflow:hidden;isolation:isolate;border:1px solid #a88950;background:linear-gradient(115deg,var(--surface),var(--soft),var(--surface));box-shadow:0 0 18px #d5b46b18;min-height:64px}
+.student-global-search:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,#d5b46b22 50%,transparent 70%);background-size:250% 100%;animation:eduSearchSweep 5s ease-in-out infinite}
+@keyframes eduSearchSweep{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.edu-search-copy{min-width:0;display:grid;gap:3px;flex:1}.edu-search-copy strong{color:var(--green);font-size:15px}.edu-search-hint{display:block;height:17px;position:relative;overflow:hidden;font-size:11px}.edu-search-hint span{position:absolute;inset:0;white-space:nowrap;animation:eduSearchHint 8s infinite}.edu-search-hint span+span{animation-delay:-4s}
+@keyframes eduSearchHint{0%,40%{opacity:1;transform:translateY(0)}48%,92%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.student-global-search:before,.edu-search-hint span{animation:none}.edu-search-hint span+span{display:none}}
 </style></head><body><a class="skip" href="#content">Skip to content</a><header><nav class="wrap"><a class="brand" href="#home"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#25945c" d="M24 29C9 26 13 8 40 4c0 17-5 25-16 25Z"/><path d="M23 31 34 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path fill="#146b48" d="M4 27q12-2 20 8 8-10 20-8v12q-12-1-20 6Q16 38 4 39Z"/></svg>EduLeaf</a><div class="navlinks"><a href="#ug">UG Education</a><a href="#about">About</a><button class="iconbtn" id="theme" aria-label="Switch theme">◐</button></div><button class="iconbtn" id="bell" aria-label="Notifications" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="unread" hidden></span></button><button class="iconbtn" id="menuToggle" aria-label="Open menu" aria-expanded="false"><svg class="hamburger-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button></nav></header><div id="submissionPopup" hidden><span id="submissionSymbol" aria-hidden="true"></span><span id="submissionMessage" role="status"></span><button type="button" aria-label="Dismiss notification" onclick="this.parentElement.hidden=true">×</button></div><button id="communityFab" type="button" aria-label="EduLeaf Community" hidden><svg viewBox="0 0 90 90" aria-hidden="true"><path d="M27 31Q45 23 63 31L68 52Q60 61 53 60L50 54H40L37 60Q29 61 22 52Z" fill="currentColor"/><circle cx="36" cy="43" r="4.5" fill="#171512"/><circle cx="54" cy="43" r="4.5" fill="#171512"/><path d="M38 49Q45 54 52 49" fill="none" stroke="#171512" stroke-width="2"/></svg></button><div id="menuShade" hidden></div><nav id="menu" class="menu" hidden aria-label="Main menu"></nav><section id="notifications" hidden aria-label="Notifications"><div class="noticehead"><strong>Notifications</strong><button class="iconbtn" id="markRead">Mark all read</button><button class="iconbtn" id="closeNotices" aria-label="Close notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="noticeList" aria-live="polite"></div></section><div id="toast" class="toast" role="status" hidden></div><main class="wrap" id="content" tabindex="-1"><section class="hero"><h1>University of Kashmir study resources</h1><p>Explore undergraduate syllabuses by batch, semester, subject and course code.</p><a class="btn" href="#education">Explore resources</a> <a href="/ku-syllabus.html">KU Syllabus</a> · <a href="/ku-notes.html">KU Notes</a></section><noscript><p>Enable JavaScript to browse the EduLeaf academic catalogue.</p></noscript></main><footer><div class="wrap footer-inner"><div class="footer-brand royal-brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#25945c" d="M24 29C9 26 13 8 40 4c0 17-5 25-16 25Z"/><path d="M23 31 34 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path fill="#146b48" d="M4 27q12-2 20 8 8-10 20-8v12q-12-1-20 6Q16 38 4 39Z"/></svg><div class="footer-brand-copy"><strong>EduLeaf</strong><small>Learn. Grow. Succeed.</small></div><span class="status">V1.0</span></div><div class="footer-links"><a href="#home"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a href="#about"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>About</span></a><a href="#contact"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Contact</span></a></div><div class="footer-credit">&lt;/&gt; · Designed &amp; developed by <strong>Ayan Altaf Mir</strong> <a href="https://github.com/meerayaan/EduLeaf" target="_blank" rel="noopener"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1-4-2-6-2m12 5v-4a3 3 0 0 0-1-2c4-.5 6-2 6-6a5 5 0 0 0-1.4-3.5A5 5 0 0 0 18.5 3S17 3 15 4.5a13 13 0 0 0-6 0C7 3 5.5 3 5.5 3a5 5 0 0 0-.1 3.5A5 5 0 0 0 4 10c0 4 2 5.5 6 6a3 3 0 0 0-1 2v4"/></svg><span>GitHub</span></a> <a href="mailto:ayanaltafmir@gmail.com"><svg class="footer-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Email</span></a></div><p class="footer-disclaimer">Independent educational platform. Not affiliated with any university or board.</p><div class="footer-legal"><a href="/privacy.html">Privacy Policy</a><span aria-hidden="true"> · </span><a href="/terms.html">Terms of Service</a></div><div class="footer-bottom">© <span id="year"></span> EduLeaf · V1.0 · In Development</div></div></footer>
 <script>
 'use strict';const portal='https://egov.uok.edu.in/eservices/syllabus/prelogin/course.aspx?coursetype=UGNEP';
@@ -2516,7 +2524,7 @@ else if(page==='planner'||page==='countdown')html=crumb('Student essentials')+'<
 else if(page==='education')html=crumb('Explore resources')+'<h1>Explore resources</h1>'+educationCards();
 else if(page==='ug')html=crumb('UG Education')+'<h1>UG Education</h1>'+grid(card('University of Kashmir','Undergraduate NEP syllabus resources.',btn('Explore university →','#ku'))+card('My Semester','Quick access to your semester.',btn('Open →','#my'))+card('Saved subjects','Your bookmarked university subjects.',btn('Open →','#saved')));
 else if(page==='about')html=crumb('About')+'<h1>About EduLeaf</h1><p class="lead">Independent student resource platform. Catalogue sourced from kashmiruniversitysyllabus.com; syllabus links point to University of Kashmir. Records have not been independently verified.</p><div class="developer"><small>DESIGNED &amp; DEVELOPED BY</small><strong>Ayan Altaf Mir</strong><span>Version 1.0 · In Development</span></div>'+btn('Official KU portal ↗',portal,true);
-else html='<section class="hero student-hero"> <div class="student-hero-top"> <span class="student-kicker"><span class="student-dot"></span> YOUR ACADEMIC COMPANION</span> <img src="/icon.svg" width="42" height="42" alt=""> </div> <h1>Learn with purpose.<br><span>Grow with EduLeaf.</span></h1> <p>Discover syllabuses, study notes and previous year papers in one organized academic space.</p> <div class="student-hero-actions"> <a class="btn" href="#education">Explore resources <span aria-hidden="true">→</span></a>  </div> <div class="student-hero-foot"> <span>KU &amp; JKBOSE</span> <span>Free academic access</span> </div> </section><a class="student-global-search" href="#search" aria-label="Search subjects"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Search subjects or course code</span><span class="search-arrow" aria-hidden="true">→</span></a>';
+else html='<section class="hero student-hero"> <div class="student-hero-top"> <span class="student-kicker"><span class="student-dot"></span> YOUR ACADEMIC COMPANION</span> <img src="/icon.svg" width="42" height="42" alt=""> </div> <h1>Learn with purpose.<br><span>Grow with EduLeaf.</span></h1> <p>Discover syllabuses, study notes and previous year papers in one organized academic space.</p> <div class="student-hero-actions"> <a class="btn" href="#education">Explore resources <span aria-hidden="true">→</span></a>  </div> <div class="student-hero-foot"> <span>KU &amp; JKBOSE</span> <span>Free academic access</span> </div> </section><a class="student-global-search" href="#search" aria-label="Search subjects"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="edu-search-copy"><strong>Search anything</strong><small class="edu-search-hint"><span>KU subjects &amp; course codes</span><span>JKBOSE school subjects</span></small></span><span class="search-arrow" aria-hidden="true">→</span></a>';
 if(!page||page==='home'){html+='<h2>Explore education</h2>'+educationCards()+'<h2>Your academic space</h2><div class="community-links">'+[['My Semester','Manage your university subjects.','#my'],['My Class','Manage your school subjects.','#myclass'],['Recently Viewed','Pick up where you left off.','#recent']].map(([t,d,h])=>'<a class="card community-link" href="'+h+'"><span><strong>'+t+'</strong><small>'+d+'</small></span><span aria-hidden="true">›</span></a>').join('')+'</div><h2>Student essentials</h2><div class="essentials-grid">'+[['Date Sheets','#datesheets','M3 5h18v16H3zM7 3v4M17 3v4M3 10h18M7 14h3M14 14h3M7 17h3','Exam schedules'],['Notifications','#academicupdates','M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4','Academic notices'],['Study Planner','#planner','M9 6h11M9 12h11M9 18h11M3 6l1 1 2-3M3 12l1 1 2-3M3 18l1 1 2-3','Manage study tasks'],['PDF Toolkit','#pdftools','M6 3h8l4 4v14H6zM14 3v5h5M9 13h6M9 17h6','Convert and edit PDFs']].map(([t,h,p,d])=>'<a class="card essential-tile" href="'+h+'"><span class="essential-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg></span><strong>'+t+'</strong><small>'+d+'</small></a>').join('')+'</div>'}if(page==='subject'&&resource!=='syllabus'&&data[Number(id)]&&data[Number(id)].batch===b&&sem(data[Number(id)])===n&&group(data[Number(id)])===c){const x=data[Number(id)];html=crumb(bc+' / <a href="'+cat+'">'+esc(c)+'</a>')+'<h1>'+esc(pretty(x.name))+'</h1><p class="lead">'+esc(x.code)+'</p>'+grid(card(resource==='notes'?'Study Notes':'Previous Year Papers','Approved study materials.','<div id="publishedMaterials" role="status">Loading materials…</div>'))}main.innerHTML=html;
 if(page==='countdown')mountExamManager();if(page==='marks')mountMarks();if(page==='pdftools')mountPDFTools();
 if(page==='planner'){
@@ -2895,166 +2903,27 @@ if(page==='my'){
 if(['saved','recent'].includes(page)){const input=document.getElementById('search');const render=()=>{const q=input.value.trim().toLowerCase();const pool=page==='saved'?data.filter(x=>savedKeys.includes(key(x))):page==='recent'?recent.map(k=>data.find(x=>key(x)===k)).filter(Boolean):data;const found=pool.filter(x=>searchText.get(x).includes(q));document.getElementById('count').textContent=found.length+' results'+(found.length>100?' · Showing first 100; refine search':'');document.getElementById('results').innerHTML=found.slice(0,100).map(courseCard).join('')||'<p>No matching courses.</p>'};input.oninput=render;render()}
 
 if(page==='search'){
-  const input=document.getElementById('search');
-  const count=document.getElementById('count');
-  const results=document.getElementById('results');
-
-  input.placeholder='Subject name or course code';
-  input.autocomplete='off';
-
-  const panel=document.createElement('div');
-  panel.className='advanced-search-panel';
-
-  panel.innerHTML=`
-    <div class="advanced-search-filters">
-      <div>
-        <label for="searchBatch">Batch</label>
-        <select id="searchBatch">
-          <option value="">All batches</option>
-          <option value="2026">2026</option>
-          <option value="2025">2025</option>
-          <option value="2024">2024</option>
-        </select>
-      </div>
-      <div>
-        <label for="searchSemester">Semester</label>
-        <select id="searchSemester">
-          <option value="">All semesters</option>
-          ${Array.from({length:8},(_,i)=>
-            '<option value="'+(i+1)+'">Semester '+(i+1)+'</option>'
-          ).join('')}
-        </select>
-      </div>
-      <div>
-        <label for="searchCategory">Category</label>
-        <select id="searchCategory">
-          <option value="">All categories</option>
-          ${['Major','Minor','MDC','AEC','SEC','VAC','Other'].map(c=>
-            '<option value="'+c+'">'+c+'</option>'
-          ).join('')}
-        </select>
-      </div>
-      <div class="search-reset-wrap">
-        <button type="button" id="resetSearch"
-          class="btn outline">Clear filters</button>
-      </div>
-    </div>`;
-
-  input.insertAdjacentElement('afterend',panel);
-
-  const batch=panel.querySelector('#searchBatch');
-  const semester=panel.querySelector('#searchSemester');
-  const category=panel.querySelector('#searchCategory');
-
-  const more=document.createElement('button');
-  more.type='button';
-  more.className='btn outline search-load-more';
-  more.textContent='Load more subjects';
-  results.insertAdjacentElement('afterend',more);
-
-  const normalize=v=>String(v||'')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g,' ')
-    .trim();
-
-  const catalogue=data.map(x=>({
-    course:x,
-    name:normalize(x.name),
-    code:normalize(x.code),
-    text:normalize([x.name,x.code,x.category].join(' '))
-  }));
-
-  let limit=30;
-  let found=[];
-  let timer;
-
-  function draw(){
-    count.textContent=found.length+
-      (found.length===1?' subject':' subjects')+
-      ' found'+
-      (found.length>limit?
-        ' · Showing '+limit:'');
-
-    results.innerHTML=found.slice(0,limit)
-      .map(item=>courseCard(item.course))
-      .join('')||
-      '<div class="card search-empty"><h3>No subjects found</h3><p>Try another subject name, course code or change your filters.</p></div>';
-
-    more.hidden=found.length<=limit;
-  }
-
-  function render(){
-    limit=30;
-
-    const q=normalize(input.value);
-    const words=q.split(' ').filter(Boolean);
-
-    found=catalogue.filter(item=>{
-      const x=item.course;
-
-      return (!batch.value||
-        String(x.batch)===batch.value)&&
-        (!semester.value||
-        String(sem(x))===semester.value)&&
-        (!category.value||
-        group(x)===category.value)&&
-        words.every(word=>item.text.includes(word));
-    });
-
-    function score(item){
-      if(!q)return 0;
-      if(item.code===q)return 100;
-      if(item.name===q)return 95;
-      if(item.code.startsWith(q))return 80;
-      if(item.name.startsWith(q))return 70;
-      if(item.name.includes(q))return 50;
-      return 20;
-    }
-
-    found.sort((a,b)=>
-      score(b)-score(a)||
-      Number(b.course.batch)-Number(a.course.batch)||
-      a.name.localeCompare(b.name)
-    );
-
-    draw();
-  }
-
-  input.oninput=()=>{
-    clearTimeout(timer);
-    timer=setTimeout(render,100);
-  };
-
-  [batch,semester,category].forEach(el=>{
-    el.onchange=()=>{
-      clearTimeout(timer);
-      render();
-    };
-  });
-
-  panel.querySelector('#resetSearch').onclick=()=>{
-    clearTimeout(timer);
-    input.value='';
-    batch.value='';
-    semester.value='';
-    category.value='';
-    render();
-  };
-
-  more.onclick=()=>{
-    limit+=30;
-    draw();
-  };
-
-  render();
+ const input=document.getElementById('search'),count=document.getElementById('count'),results=document.getElementById('results');
+ input.placeholder='Search KU or JKBOSE subjects';input.autocomplete='off';
+ const panel=document.createElement('div');panel.className='advanced-search-panel';
+ const options=(values,label)=>'<option value="">'+label+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+ panel.innerHTML='<label for="searchScope">Education</label><select id="searchScope"><option value="all">All subjects · KU & JKBOSE</option><option value="ku">University · KU</option><option value="school">School · JKBOSE</option></select><div id="kuFilters" class="advanced-search-filters"><label>Batch<select id="searchBatch">'+options(['2026','2025','2024'],'All batches')+'</select></label><label>Semester<select id="searchSemester">'+options(Array.from({length:8},(_,i)=>String(i+1)),'All semesters')+'</select></label><label>Category<select id="searchCategory">'+options([...categories,'Other'],'All categories')+'</select></label></div><div id="schoolFilters" class="advanced-search-filters"><label>Class<select id="searchClass">'+options(['10','11','12'],'All classes')+'</select></label><label>Stream / group<select id="searchStream"></select></label></div><button type="button" id="resetSearch" class="btn outline">Clear filters</button>';
+ input.after(panel);const get=id=>panel.querySelector('#'+id),scope=get('searchScope'),batch=get('searchBatch'),semester=get('searchSemester'),category=get('searchCategory'),cls=get('searchClass'),stream=get('searchStream');
+ const normalize=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const schools=Object.entries(schoolCatalogue).flatMap(([cl,groups])=>Object.entries(groups).flatMap(([g,items],gi)=>items.map((name,si)=>({cl,g,name,url:'#jksubject/'+cl+'/'+gi+'/'+si}))));
+ const more=document.createElement('button');more.className='btn outline search-load-more';more.textContent='Load more subjects';results.after(more);
+ let limit=30,found=[];
+ function streams(){const old=stream.value;stream.innerHTML=options([...new Set(schools.filter(x=>!cls.value||x.cl===cls.value).map(x=>x.g))],'All streams / groups');if([...stream.options].some(x=>x.value===old))stream.value=old}
+ function draw(){count.textContent=found.length+' subjects found'+(found.length>limit?' · Showing '+limit:'');results.innerHTML=found.slice(0,limit).map(x=>x.ku?courseCard(x.ku):card(esc(x.name),'JKBOSE · Class '+x.cl+' · '+esc(x.g),btn('View resources →',x.url))).join('')||'<div class="card"><h3>No subjects found</h3><p>Try another name or change filters.</p></div>';more.hidden=found.length<=limit}
+ function render(){limit=30;get('kuFilters').hidden=scope.value!=='ku';get('schoolFilters').hidden=scope.value!=='school';const q=normalize(input.value),words=q.split(' ').filter(Boolean),matches=v=>words.every(w=>normalize(v).includes(w));const u=scope.value==='school'?[]:data.filter(x=>matches([x.name,x.code,x.category,'KU University'].join(' '))&&(scope.value!=='ku'||((!batch.value||String(x.batch)===batch.value)&&(!semester.value||String(sem(x))===semester.value)&&(!category.value||group(x)===category.value)))).map(x=>({ku:x,name:x.name}));const k=scope.value==='ku'?[]:schools.filter(x=>matches([x.name,x.g,'JKBOSE Class '+x.cl].join(' '))&&(scope.value!=='school'||((!cls.value||x.cl===cls.value)&&(!stream.value||x.g===stream.value))));const score=x=>normalize(x.ku?.code)===q&&q?100:normalize(x.name)===q&&q?90:normalize(x.name).startsWith(q)?50:0;found=[...u,...k].sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name));if(!q&&scope.value==='all'){found=[];for(let i=0;i<Math.max(u.length,k.length);i++){if(u[i])found.push(u[i]);if(k[i])found.push(k[i])}}draw()}
+ streams();input.oninput=render;[scope,batch,semester,category,stream].forEach(x=>x.onchange=render);cls.onchange=()=>{streams();render()};get('resetSearch').onclick=()=>{input.value='';scope.value='all';[batch,semester,category,cls,stream].forEach(x=>x.value='');streams();render()};more.onclick=()=>{limit+=30;draw()};render();
 }
-
 const animateCards=()=>main.querySelectorAll('.card').forEach((el,i)=>el.style.setProperty('--delay',Math.min(i,7)*45+'ms'));animateCards();main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter');document.title=(main.querySelector('h1')?.textContent||'Learn. Grow. Succeed.')+' | EduLeaf';window.scrollTo(0,restoreY);restoreY=0;
 if(page==='category'){const search=document.getElementById('search');const render=()=>{const q=search.value.trim().toLowerCase();const found=list.filter(x=>[x.name,x.code,x.category].join(' ').toLowerCase().includes(q));document.getElementById('count').textContent=found.length+' of '+list.length+' courses';document.getElementById('results').innerHTML=found.map(courseCard).join('')||'<p>No matching courses.</p>';animateCards()};search.oninput=render;render()}
 applyPlatformLinks();
 if(page==='subject'&&document.getElementById('pdf')){const x=data[Number(id)];renderOfficialResource(x)} }
 fetch('courses.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(v=>{if(!Array.isArray(v))throw Error();data=v;data.forEach((x,i)=>{indices.set(x,i);searchText.set(x,(x.name+' '+x.code+' '+x.batch+' '+x.semester).toLowerCase())});ready=true;route()}).catch(()=>{error=true;route()});
-const theme=document.getElementById('theme');function applyTheme(v){document.documentElement.dataset.theme=v;theme.textContent=v==='dark'?'☀':'◐';theme.setAttribute('aria-label',v==='dark'?'Switch to light mode':'Switch to dark mode')}let saved;try{saved=localStorage.getItem('eduleaf-theme')}catch(e){}applyTheme(saved==='light'?'light':'dark');theme.onclick=()=>{const v=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(v);try{localStorage.setItem('eduleaf-theme',v)}catch(e){}};document.getElementById('year').textContent=new Date().getFullYear();const menu=document.getElementById('menu'),toggle=document.getElementById('menuToggle');const icons={user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2',install:'M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4',home:'M3 10l9-7 9 7v10H3z M9 20v-7h6v7',education:'M2 9l10-5 10 5-10 5z M6 11v6l6 3 6-3v-6',calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',search:'M15 15l6 6 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',bookmark:'M6 3h12v18l-6-4-6 4z',history:'M3 12a9 9 0 1 0 3-7 M3 3v6h6 M12 7v5l4 2',book:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 6v15',upload:'M12 16V3 M7 8l5-5 5 5 M4 15v6h16v-6',flag:'M5 22V3h14l-3 5 3 5H5',share:'M12 16V3 M7 8l5-5 5 5 M4 12v9h16v-9',mail:'M3 5h18v14H3z M3 6l9 7 9-7',info:'M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',code:'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',repo:'M4 4h16v16H4z M8 4v16 M12 8h5 M12 12h5',theme:'M12 3v2 M12 19v2 M3 12h2 M19 12h2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'};const mi=k=>'<svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';const groups=[['Account',[['My Account','#account','user']]],['Explore',[['Home','#home','home'],['UG Education','#ug','education'],['My Semester','#my','calendar'],['Search Subjects','#search','search'],['Saved Subjects','#saved','bookmark'],['Recently Viewed','#recent','history']]],['Community',[['Community','#community','book'],['Request Study Material','#request','book'],['Support by Uploading','#upload','upload'],['Report an Issue','#issue','flag'],['Share EduLeaf',null,'share','share'],['Install App',null,'install','installApp']]]];menu.innerHTML='<div class="menu-head"><span>EduLeaf</span><button id="menuClose" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="menu-scroll">'+groups.map(([h,items])=>'<section class="menu-group"><small>'+h.toUpperCase()+'</small>'+items.map(([t,u,k,id])=>{const content=mi(k)+'<span>'+t+'</span><span class="menu-chevron" aria-hidden="true">›</span>';return u?'<a href="'+esc(u)+'">'+content+'</a>':'<button id="'+id+'">'+content+'</button>'}).join('')+'</section>').join('')+'</div><div class="menu-foot">EduLeaf · V1.0</div>';const shade=document.getElementById('menuShade');function closeMenu(){const wasOpen=!menu.hidden;menu.hidden=true;shade.hidden=true;document.body.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');if(wasOpen)toggle.focus({preventScroll:true})}toggle.setAttribute('aria-controls','menu');toggle.onclick=()=>{if(!menu.hidden){closeMenu();return}menu.hidden=false;shade.hidden=false;document.body.classList.add('menu-open');toggle.setAttribute('aria-expanded','true');document.getElementById('menuClose').focus()};document.getElementById('menuClose').onclick=closeMenu;document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!toggle.contains(e.target))closeMenu();const b=e.target.closest('[data-save]');if(b){const x=data[Number(b.dataset.save)];if(!x)return;const k=key(x),has=savedKeys.includes(k);savedKeys=has?savedKeys.filter(v=>v!==k):[...savedKeys,k];const ok=write('edu-saved',savedKeys);b.textContent=b.classList.contains('bookmark')?(has?'☆':'★'):(has?'☆ Save subject':'★ Saved');b.setAttribute('aria-label',has?'Save subject':'Remove saved subject');b.setAttribute('aria-pressed',String(!has));toast(ok?(has?'Subject removed':'Subject saved'):'Browser storage unavailable');if(location.hash==='#saved')route()}});menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});document.getElementById('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'EduLeaf',url:location.origin});else{await navigator.clipboard.writeText(location.origin);toast('Website link copied')}}catch{}};window.addEventListener('scroll',()=>{if(navTrail.length)navTrail[navTrail.length-1].y=window.scrollY},{passive:true});
+const theme=document.getElementById('theme');function applyTheme(v){document.documentElement.dataset.theme=v;theme.textContent=v==='dark'?'☀':'◐';theme.setAttribute('aria-label',v==='dark'?'Switch to light mode':'Switch to dark mode')}let saved;try{saved=localStorage.getItem('eduleaf-theme')}catch(e){}applyTheme(saved==='light'?'light':'dark');theme.onclick=()=>{const v=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(v);try{localStorage.setItem('eduleaf-theme',v)}catch(e){}};document.getElementById('year').textContent=new Date().getFullYear();const menu=document.getElementById('menu'),toggle=document.getElementById('menuToggle');const icons={user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2',install:'M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4',home:'M3 10l9-7 9 7v10H3z M9 20v-7h6v7',education:'M2 9l10-5 10 5-10 5z M6 11v6l6 3 6-3v-6',calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',search:'M15 15l6 6 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',bookmark:'M6 3h12v18l-6-4-6 4z',history:'M3 12a9 9 0 1 0 3-7 M3 3v6h6 M12 7v5l4 2',book:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 6v15',upload:'M12 16V3 M7 8l5-5 5 5 M4 15v6h16v-6',flag:'M5 22V3h14l-3 5 3 5H5',share:'M12 16V3 M7 8l5-5 5 5 M4 12v9h16v-9',mail:'M3 5h18v14H3z M3 6l9 7 9-7',info:'M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',code:'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',repo:'M4 4h16v16H4z M8 4v16 M12 8h5 M12 12h5',theme:'M12 3v2 M12 19v2 M3 12h2 M19 12h2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'};const mi=k=>'<svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';const groups=[['Account',[['My Account','#account','user'],['My Requests','#myrequests','history'],['My Contributions','#mycontributions','upload']]],['Quick access',[['Home','#home','home'],['PDF Toolkit','#pdftools','book'],['Study Planner','#planner','calendar']]],['Support',[['Request Study Material','#request','book'],['Support by Uploading','#upload','upload'],['Report an Issue','#issue','flag'],['About EduLeaf','#about','book'],['Contact Us','#contact','user'],['Share EduLeaf',null,'share','share'],['Install App',null,'install','installApp']]]];menu.innerHTML='<div class="menu-head"><span>EduLeaf</span><button id="menuClose" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="menu-scroll">'+groups.map(([h,items])=>'<section class="menu-group"><small>'+h.toUpperCase()+'</small>'+items.map(([t,u,k,id])=>{const content=mi(k)+'<span>'+t+'</span><span class="menu-chevron" aria-hidden="true">›</span>';return u?'<a href="'+esc(u)+'">'+content+'</a>':'<button id="'+id+'">'+content+'</button>'}).join('')+'</section>').join('')+'</div><div class="menu-foot">EduLeaf · V1.0</div>';const shade=document.getElementById('menuShade');function closeMenu(){const wasOpen=!menu.hidden;menu.hidden=true;shade.hidden=true;document.body.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');if(wasOpen)toggle.focus({preventScroll:true})}toggle.setAttribute('aria-controls','menu');toggle.onclick=()=>{if(!menu.hidden){closeMenu();return}menu.hidden=false;shade.hidden=false;document.body.classList.add('menu-open');toggle.setAttribute('aria-expanded','true');document.getElementById('menuClose').focus()};document.getElementById('menuClose').onclick=closeMenu;document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!toggle.contains(e.target))closeMenu();const b=e.target.closest('[data-save]');if(b){const x=data[Number(b.dataset.save)];if(!x)return;const k=key(x),has=savedKeys.includes(k);savedKeys=has?savedKeys.filter(v=>v!==k):[...savedKeys,k];const ok=write('edu-saved',savedKeys);b.textContent=b.classList.contains('bookmark')?(has?'☆':'★'):(has?'☆ Save subject':'★ Saved');b.setAttribute('aria-label',has?'Save subject':'Remove saved subject');b.setAttribute('aria-pressed',String(!has));toast(ok?(has?'Subject removed':'Subject saved'):'Browser storage unavailable');if(location.hash==='#saved')route()}});menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});document.getElementById('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'EduLeaf',url:location.origin});else{await navigator.clipboard.writeText(location.origin);toast('Website link copied')}}catch{}};window.addEventListener('scroll',()=>{if(navTrail.length)navTrail[navTrail.length-1].y=window.scrollY},{passive:true});
 document.addEventListener('click', e => {
   const link = e.target.closest('a[href="#home"]');
   if (!link) return;
